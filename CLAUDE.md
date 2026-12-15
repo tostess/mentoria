@@ -651,6 +651,12 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   reaproveitam os componentes de Sessões.
 - **Vitrine de Parceiros com foto grande** (15/12/2026): cartão 4:5 com o rosto no terço de cima,
   visual leve; sem foto, iniciais grandes sobre o blush (`FotoDoParceiro`).
+- **Identidade do logo "M"** (15/12/2026, pedido seu por voz): o tema padrão saiu do magenta para
+  o marinho e o verde-azulado do logo. `ink` #152131 (o marinho #172435 um tom mais escuro, para empresa
+  de accent claro seguir acima de 12:1) e accent #277C71 (o verde do logo, #2F9689, escurecido até 5:1 com
+  branco); neutros por `paletaDoAccent`. Sem marca própria, `Brand` mostra o logo `public/marca/mentoria-m.png`
+  no lugar do nome escrito. Favicon, `icon.png` e `apple-icon.png` do logo em `src/app/`. Arquivos-fonte em
+  `/mnt/project-files/mentoria/logo/final/`.
 - **Foto do Parceiro** (15/12/2026): o próprio Parceiro envia em `/parceiro/perfil` (`FotoForm`),
   reduzida no navegador para 1000 px em JPEG (`lib/imagem/reduzir.ts`). Bucket `fotos` **público**
   para leitura (o link vai direto em `<img>`); escrita pelo cliente da sessão, só na própria pasta

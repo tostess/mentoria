@@ -79,11 +79,11 @@ describe("cor é token", () => {
 describe("tons derivados do accent", () => {
   it("o tema padrão produz os tons de antes, exatos", () => {
     const v = variaveisDoTema(DEFAULT_THEME);
-    expect(v["--cor-accent-10"]).toBe("#C2317A1A");
-    expect(v["--cor-accent-12"]).toBe("#C2317A1F");
+    expect(v["--cor-accent-10"]).toBe("#277C711A");
+    expect(v["--cor-accent-12"]).toBe("#277C711F");
     expect(v["--cor-on-accent"]).toBe("#FFFFFF");
-    expect(v["--cor-on-soft"]).toBe("#C2317A");
-    expect(v["--cor-accent-line"]).toBe("#E7B3CC");
+    expect(v["--cor-on-soft"]).toBe("#277C71");
+    expect(v["--cor-accent-line"]).toBe("#ADCDC9");
   });
 
   it("a marca da empresa muda o accent e os tons que saem dele", () => {

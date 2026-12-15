@@ -1,7 +1,7 @@
 /**
  * Tema resolvido da plataforma.
  *
- * O produto é white-label. O magenta abaixo é só o default da plataforma, e
+ * O produto é white-label. O verde-azulado abaixo é só o default da plataforma, e
  * nenhum componente escreve cor como literal: a cor chega à tela como token do
  * Tailwind (`bg-accent`, `text-stone`), que lê as variáveis `--cor-*` que o
  * layout raiz põe em `<html>` com `variaveisDoTema()`. `useTheme()` fica para
@@ -77,21 +77,28 @@ export type Branding = {
   cores?: AjustesDeCor;
 };
 
+/**
+ * Identidade do logo "M" (15/12/2026): marinho do logo no texto (#172435, um tom mais escuro, #152131, para empresas
+ * de accent claro seguirem acima de 12:1) e verde-azulado
+ * no accent. O verde do logo (#2F9689) dá 3,7:1 com branco; o accent é o mesmo
+ * tom escurecido até 5:1, para texto branco em botão passar na WCAG AA. Os
+ * neutros saem de `paletaDoAccent` pela regra antiga (do magenta para este).
+ */
 export const DEFAULT_THEME: Theme = {
-  ink: "#2A1B26",
-  mist: "#FDF8FB",
+  ink: "#152131",
+  mist: "#F8FDFC",
   white: "#FFFFFF",
-  blush: "#FCEDF4",
-  accent: "#C2317A",
-  deep: "#8E1E58",
-  line: "#F3E4EC",
-  line2: "#EAD6E1",
-  stone: "#8E7C86",
-  stoneDark: "#6E5F68",
-  muted: "#B3A3AC",
-  faint: "#BFAFB8",
-  pale: "#C6B8C0",
-  ghost: "#D9C3CF",
+  blush: "#EEFBFA",
+  accent: "#277C71",
+  deep: "#195B51",
+  line: "#E5F2F0",
+  line2: "#D7E9E6",
+  stone: "#7D8D8A",
+  stoneDark: "#606D6A",
+  muted: "#A4B2AF",
+  faint: "#B0BEBB",
+  pale: "#B9C5C3",
+  ghost: "#C4D8D4",
   gold: "#C98A2E",
   goldSoft: "#FBF1DE",
   goldInk: "#7A5209",
@@ -270,7 +277,6 @@ export function contraste(a: string, b: string): number {
  * default com menos de 2 pontos de diferença por canal.
  */
 export function accentLine(accent: string): string {
-  if (accent === DEFAULT_THEME.accent) return "#E7B3CC";
   return misturar(accent, "#FFFFFF", 0.38);
 }
 
