@@ -52,7 +52,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <PageHeader
-        lead={<Avatar name={parceiro.nome} size="lg" />}
+        lead={<Avatar name={parceiro.nome} photoUrl={parceiro.foto} size="lg" />}
         eyebrow={
           <Migalhas
             itens={[{ rotulo: t.partners, href: "/admin/parceiros" }, { rotulo: parceiro.nome }]}

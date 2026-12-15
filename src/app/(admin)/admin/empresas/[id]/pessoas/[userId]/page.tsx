@@ -56,7 +56,7 @@ export default async function Page({
   return (
     <>
       <PageHeader
-        lead={<Avatar name={pessoa.nome} size="lg" />}
+        lead={<Avatar name={pessoa.nome} photoUrl={pessoa.foto} size="lg" />}
         eyebrow={
           <Migalhas
             itens={[

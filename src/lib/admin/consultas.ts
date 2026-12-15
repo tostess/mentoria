@@ -302,6 +302,7 @@ export async function listarParceiros(): Promise<ParceiroNaLista[]> {
     .select({
       id: partners.id,
       nome: profiles.name,
+      foto: profiles.photoUrl,
       email: profiles.email,
       headline: partners.headline,
       status: partners.status,
@@ -386,6 +387,8 @@ export async function listarAcoesRecentes(limite = 8): Promise<AcaoRegistrada[]>
 
 export type ParceiroEmDetalhe = DadosDoParceiro & {
   id: string;
+  /** Link da foto, quando o Parceiro tem uma; sem ela, as iniciais. */
+  foto: string | null;
   status: string;
   ativo: boolean;
   sessoes: number;
@@ -397,6 +400,7 @@ export async function buscarParceiro(id: string): Promise<ParceiroEmDetalhe | nu
     .select({
       id: partners.id,
       nome: profiles.name,
+      foto: profiles.photoUrl,
       email: profiles.email,
       fuso: profiles.timezone,
       ativo: profiles.active,
@@ -424,6 +428,8 @@ export async function buscarParceiro(id: string): Promise<ParceiroEmDetalhe | nu
 export type ProfissionalEmDetalhe = {
   id: string;
   nome: string;
+  /** Link da foto, quando a pessoa tem uma; sem ela, as iniciais. */
+  foto: string | null;
   email: string;
   cargo: string | null;
   area: string | null;
@@ -442,6 +448,7 @@ export async function buscarProfissional(
     .select({
       id: profiles.id,
       nome: profiles.name,
+      foto: profiles.photoUrl,
       email: profiles.email,
       cargo: profiles.jobTitle,
       area: profiles.area,

@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "@/components/ui/Avatar";
 import { useEffect, useId, useRef, useState } from "react";
 import { JanelaDeSenha, type ModoDaJanela } from "@/components/conta/JanelaDeSenha";
 import { Icone } from "@/components/ui/Icone";
@@ -19,9 +20,14 @@ export function MenuDaConta({
   email,
   senhaProvisoria,
   sobreEscuro = false,
+  foto = null,
+  nome = null,
 }: {
   email: string | null;
   senhaProvisoria: boolean;
+  /** Foto da pessoa, quando ela tem uma: a miniatura substitui o ícone. */
+  foto?: string | null;
+  nome?: string | null;
   /** Botão claro sobre o menu escuro do admin; o menu que abre continua claro. */
   sobreEscuro?: boolean;
 }) {
@@ -100,7 +106,11 @@ export function MenuDaConta({
           sobreEscuro ? "hover:bg-white/10" : "hover:bg-mist"
         }`}
       >
-        <Icone nome="user" tamanho={15} className={sobreEscuro ? "text-night-text/60" : "text-faint"} />
+        {foto ? (
+          <Avatar name={nome ?? "Minha conta"} photoUrl={foto} size="sm" />
+        ) : (
+          <Icone nome="user" tamanho={15} className={sobreEscuro ? "text-night-text/60" : "text-faint"} />
+        )}
         <span className="min-w-0 flex-1">
           <span className={`block text-[12.5px] font-semibold ${sobreEscuro ? "text-white" : "text-ink"}`}>
             Minha conta
