@@ -19,6 +19,14 @@ export function requireSecretKey(): string {
   return key;
 }
 
+/**
+ * A mesma chave, sem estourar quando falta: para leituras que só decoram a
+ * tela (o aviso do "agir como") e não podem derrubar todas as páginas.
+ */
+export function secretKeyOrNull(): string | null {
+  return process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? null;
+}
+
 /** Conexão de runtime: pooler de transação (6543). */
 export function requireDatabaseUrl(): string {
   const url = process.env.DATABASE_URL;

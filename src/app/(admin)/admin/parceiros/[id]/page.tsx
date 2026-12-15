@@ -5,6 +5,7 @@ import { FeedDeAtividade } from "@/components/admin/FeedDeAtividade";
 import { Migalhas } from "@/components/shell/Migalhas";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { AcoesConfirmadas, type OpcaoConfirmada } from "@/components/ui/AcoesConfirmadas";
+import { BotaoAgirComo } from "@/components/agir-como/BotaoAgirComo";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
@@ -66,7 +67,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           .filter(Boolean)
           .join(" · ")}
         actions={
-          <Pill variant={corDoStatus(parceiro.status)}>{rotuloDoStatus(parceiro.status)}</Pill>
+          <>
+            <Pill variant={corDoStatus(parceiro.status)}>{rotuloDoStatus(parceiro.status)}</Pill>
+            {ehOperadora && parceiro.ativo && (
+              <BotaoAgirComo id={parceiro.id} nome={parceiro.nome} />
+            )}
+          </>
         }
       />
 

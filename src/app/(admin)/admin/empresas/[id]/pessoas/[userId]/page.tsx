@@ -5,6 +5,7 @@ import { FeedDeAtividade } from "@/components/admin/FeedDeAtividade";
 import { Migalhas } from "@/components/shell/Migalhas";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { AcoesConfirmadas } from "@/components/ui/AcoesConfirmadas";
+import { BotaoAgirComo } from "@/components/agir-como/BotaoAgirComo";
 import { Avatar } from "@/components/ui/Avatar";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
@@ -71,7 +72,10 @@ export default async function Page({
           .join(" · ")}
         actions={
           pessoa.ativo ? (
-            <Pill variant="on">Acesso ativo</Pill>
+            <>
+              <Pill variant="on">Acesso ativo</Pill>
+              {ehOperadora && <BotaoAgirComo id={pessoa.id} nome={pessoa.nome} />}
+            </>
           ) : (
             <Pill variant="off">Acesso desativado</Pill>
           )

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AvisoAgindoComo } from "@/components/agir-como/AvisoAgindoComo";
 import { Sidebar } from "@/components/shell/Sidebar";
 import type { Session } from "@/lib/auth/claims";
 import type { Shell } from "@/lib/roles";
@@ -21,6 +22,8 @@ export function AppShell({
 }) {
   return (
     <div className="grid min-h-screen grid-cols-1 max-lg:content-start lg:grid-cols-[246px_1fr]">
+      {/* Só aparece quando a operadora está agindo como esta pessoa. */}
+      <AvisoAgindoComo />
       <Sidebar shell={shell} session={session} saldo={saldo} />
       <main className="w-full max-w-[1140px] px-[18px] pb-[60px] pt-6 lg:px-10 lg:pb-[70px] lg:pt-[34px]">
         {children}
