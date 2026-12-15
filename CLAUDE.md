@@ -654,8 +654,11 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 - **Identidade do logo "M"** (15/12/2026, pedido seu por voz): o tema padrão saiu do magenta para
   o marinho e o verde-azulado do logo. `ink` #152131 (o marinho #172435 um tom mais escuro, para empresa
   de accent claro seguir acima de 12:1) e accent #277C71 (o verde do logo, #2F9689, escurecido até 5:1 com
-  branco); neutros por `paletaDoAccent`. Sem marca própria, `Brand` mostra o logo `public/marca/mentoria-m.png`
-  no lugar do nome escrito. Favicon, `icon.png` e `apple-icon.png` do logo em `src/app/`. Arquivos-fonte em
+  branco); neutros por `paletaDoAccent`. Sem logotipo nem nome próprio, `Brand` mostra o logo no lugar do
+  nome escrito, desenhado em SVG por `components/shell/MarcaM.tsx`: pessoa da esquerda em `--cor-ink`, da
+  direita em `--cor-accent`, então o logo segue a cor da marca (da plataforma ou da empresa); a prévia do
+  `MarcaForm` usa o mesmo. O PNG `public/marca/mentoria-m.png` ficou só como arquivo da marca. A cor da
+  plataforma (`app_config.branding`) não tem tela de edição: em produção ainda está o #C2317A da semente. Favicon, `icon.png` e `apple-icon.png` do logo em `src/app/`. Arquivos-fonte em
   `/mnt/project-files/mentoria/logo/final/`.
 - **Foto do Parceiro** (15/12/2026): o próprio Parceiro envia em `/parceiro/perfil` (`FotoForm`),
   reduzida no navegador para 1000 px em JPEG (`lib/imagem/reduzir.ts`). Bucket `fotos` **público**

@@ -2,11 +2,12 @@
 
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { DEFAULT_THEME } from "@/lib/theme";
+import { MarcaM } from "./MarcaM";
 
 /**
  * Marca no topo da sidebar. Com a marca padrão aparece o logo "M" da Mentoria
- * no lugar do nome escrito; empresa com nome ou logotipo próprio continua com
- * os dela.
+ * no lugar do nome escrito, pintado com as cores da marca escolhida em
+ * Personalização; empresa com nome ou logotipo próprio continua com os dela.
  */
 export function Brand({ sub }: { sub: string }) {
   const theme = useTheme();
@@ -15,8 +16,7 @@ export function Brand({ sub }: { sub: string }) {
   if (marcaPadrao) {
     return (
       <div className="flex items-center gap-2.5 px-1">
-        {/* eslint-disable-next-line @next/next/no-img-element -- arquivo estático pequeno, sem ganho do otimizador */}
-        <img src="/marca/mentoria-m.png" alt={theme.platformName} className="h-10 w-10 shrink-0" />
+        <MarcaM titulo={theme.platformName} className="h-10 w-10 shrink-0" />
         <div className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">{sub}</div>
       </div>
     );

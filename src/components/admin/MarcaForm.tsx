@@ -5,6 +5,7 @@ import { useTerms } from "@/components/config/TermsProvider";
 import { Button } from "@/components/ui/Button";
 import { CONTROLE, CONTROLE_MONO, Field, ROTULO } from "@/components/ui/Field";
 import { FormFeedback } from "@/components/ui/FormFeedback";
+import { MarcaM } from "@/components/shell/MarcaM";
 import { Icone } from "@/components/ui/Icone";
 import { useEnvioSemReset } from "@/components/ui/useEnvioSemReset";
 import { editarMarcaAcao } from "@/lib/admin/acoes";
@@ -14,6 +15,7 @@ import type { MarcaDaEmpresa } from "@/lib/marca/operacoes";
 import { ROTULO_DA_COR, avisosDeContraste, problemasDeLeitura } from "@/lib/marca/regras";
 import {
   CORES_DA_MARCA,
+  DEFAULT_THEME,
   normalizeHex,
   resolveTheme,
   variaveisDoTema,
@@ -251,6 +253,8 @@ export function MarcaForm({
  * `<html>`. O ouro e o verde de sucesso não mudam, de propósito.
  */
 function PreviaDaMarca({ tema, t }: { tema: Theme; t: Terms }) {
+  // Mesma regra da sidebar (Brand): sem logotipo nem nome próprio, aparece o "M".
+  const marcaPadrao = !tema.logoUrl && tema.platformName === DEFAULT_THEME.platformName;
   return (
     <div
       style={variaveisDoTema(tema) as CSSProperties}
@@ -262,15 +266,19 @@ function PreviaDaMarca({ tema, t }: { tema: Theme; t: Terms }) {
             {tema.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- logotipo da empresa, domínio variável
               <img src={tema.logoUrl} alt="" className="h-7 w-7 rounded-[8px] object-cover" />
+            ) : marcaPadrao ? (
+              <MarcaM titulo={tema.platformName} className="h-8 w-8 shrink-0" />
             ) : (
               <div className="grid h-7 w-7 shrink-0 place-items-center rounded-[8px] bg-accent font-mono text-[12px] font-semibold text-on-accent">
                 {tema.platformName.charAt(0).toUpperCase()}
               </div>
             )}
             <div className="min-w-0">
-              <div className="truncate font-display text-[17px] font-bold leading-none">
-                {tema.platformName}
-              </div>
+              {!marcaPadrao && (
+                <div className="truncate font-display text-[17px] font-bold leading-none">
+                  {tema.platformName}
+                </div>
+              )}
               <div className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-muted">
                 {t.professional}
               </div>
