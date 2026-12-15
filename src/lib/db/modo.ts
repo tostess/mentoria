@@ -1,0 +1,59 @@
+/**
+ * Como a `DATABASE_URL` chega ao Postgres, e com que opções abrir a conexão.
+ *
+ * - `transacao`: pooler de transação do Supabase (6543 ou `pgbouncer=true`).
+ *   Cada statement pode cair num backend diferente, então prepared statement
+ *   não serve e a conexão fica em uma só. É o modo que entala com requisições
+ *   simultâneas (ver CLAUDE.md, "Achado na verificação da F4b").
+ * - `sessao`: pooler de sessão do Supabase (host `*.pooler.supabase.com`,
+ *   porta 5432). Cada conexão do app ganha um backend só dela enquanto
+ *   estiver aberta, como numa conexão direta: aceita prepared statement e
+ *   consultas em paralelo. As vagas do pooler de sessão são poucas, por isso o
+ *   pool por instância é pequeno e devolve a conexão depressa.
+ * - `direta`: Postgres sem pooler (local, ou `db.<ref>.supabase.co`).
+ */
+export type ModoDaConexao = "transacao" | "sessao" | "direta";
+
+export type OpcoesDaConexao = {
+  prepare: boolean;
+  max: number;
+  idle_timeout: number;
+  connect_timeout: number;
+};
+
+/** Conexões por instância no pooler de sessão, quando a variável não diz. */
+export const MAX_SESSAO_PADRAO = 3;
+
+export function modoDaConexao(url: string): ModoDaConexao {
+  if (url.includes("pgbouncer=true") || url.includes(":6543")) return "transacao";
+
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return "direta";
+  }
+  return host.endsWith(".pooler.supabase.com") ? "sessao" : "direta";
+}
+
+/**
+ * `maxSessao` vem de `DATABASE_POOL_MAX`; valor ausente ou inválido cai no
+ * padrão. Só vale para o pooler de sessão.
+ */
+export function opcoesDaConexao(
+  url: string,
+  maxSessao?: string,
+): OpcoesDaConexao {
+  const modo = modoDaConexao(url);
+  const base = { idle_timeout: 20, connect_timeout: 10 };
+
+  if (modo === "transacao") return { ...base, prepare: false, max: 1 };
+  if (modo === "direta") return { ...base, prepare: true, max: 10 };
+
+  const pedido = Number.parseInt(maxSessao ?? "", 10);
+  const max =
+    Number.isInteger(pedido) && pedido >= 1 && pedido <= 10
+      ? pedido
+      : MAX_SESSAO_PADRAO;
+  return { ...base, prepare: true, max, idle_timeout: 5 };
+}

@@ -3,6 +3,7 @@ import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { requireDatabaseUrl } from "@/lib/env.server";
+import { opcoesDaConexao } from "./modo";
 import * as schema from "./schema";
 
 type DrizzleDb = ReturnType<typeof buildDb>;
@@ -19,36 +20,30 @@ const globalForDb = globalThis as unknown as {
 function buildDb() {
   const url = requireDatabaseUrl();
 
-  // Pooler de transação (6543) não guarda estado entre statements: prepared
-  // statement quebra. Conexão direta ou session pooler (5432) aceita.
-  const pooled = url.includes("pgbouncer=true") || url.includes(":6543");
-
   /**
-   * ATENÇÃO — nunca dispare duas consultas Drizzle em paralelo nesta conexão.
+   * ATENÇÃO — no pooler de transação (6543), nunca dispare duas consultas
+   * Drizzle em paralelo nesta conexão.
    *
-   * No pooler `max` é 1, e num `Promise.all` de duas consultas Drizzle sobre uma
+   * Lá `max` é 1, e num `Promise.all` de duas consultas Drizzle sobre uma
    * conexão **já usada** as duas travam para sempre: a primeira resolve e as
-   * outras nunca voltam. Medido contra o `mentoria-dev`, com `execute` e com o
-   * construtor de consultas, com `prepare` ligado e desligado. Template cru do
-   * postgres.js escapa; Drizzle não.
+   * outras nunca voltam. Medido contra o `mentoria-dev`. Requisições
+   * simultâneas entalam do mesmo jeito. O mesmo código não trava num Postgres
+   * direto nem num PgBouncer local em modo transação: a falha é do pooler
+   * compartilhado do Supabase.
    *
-   * Isso não é perda de desempenho nenhuma: numa conexão só as consultas
-   * serializam de qualquer jeito. `await` uma depois da outra.
+   * A saída é o pooler de sessão (5432 no mesmo host `pooler.supabase.com`):
+   * cada conexão tem backend próprio, com prepared statement e consultas em
+   * paralelo. `opcoesDaConexao` reconhece o modo pela URL; ver `modo.ts`.
    *
-   * Cuidado com o caso indireto: `Promise.all([f(), g()])` é seguro se `g()`
-   * esperar a promessa de `f()` antes de consultar — é o que salva o
-   * `app/layout.tsx`, onde `loadTheme()` espera o `loadAppConfig()` cacheado.
-   * Reordenar aquele `loadTheme` reintroduz o travamento.
+   * Cuidado com o caso indireto enquanto houver ambiente no pooler de
+   * transação: `Promise.all([f(), g()])` é seguro se `g()` esperar a promessa
+   * de `f()` antes de consultar — é o que salva o `app/layout.tsx`, onde
+   * `loadTheme()` espera o `loadAppConfig()` cacheado.
    */
 
   const sql =
     globalForDb.__mentoriaSql ??
-    postgres(url, {
-      prepare: !pooled,
-      max: pooled ? 1 : 10,
-      idle_timeout: 20,
-      connect_timeout: 10,
-    });
+    postgres(url, opcoesDaConexao(url, process.env.DATABASE_POOL_MAX));
 
   globalForDb.__mentoriaSql = sql;
   return drizzle(sql, { schema });
