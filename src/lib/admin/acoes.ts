@@ -131,7 +131,7 @@ export async function criarEmpresaAcao(
     const accentBruto = textoOpcional(form, "accent", 9);
     const accent = accentBruto === null ? null : normalizeHex(accentBruto);
     if (accentBruto !== null && accent === null) {
-      throw new CampoInvalido("Cor da marca precisa ser um hex como #C2317A.");
+      throw new CampoInvalido("Cor da marca precisa ser um hex como #277C71.");
     }
 
     const inicio = dataOpcional(form, "inicio", "A data de início");
@@ -160,7 +160,7 @@ function corOpcional(form: FormData, nome: string, rotulo: string): string | nul
   const bruto = textoOpcional(form, nome, 9);
   if (bruto === null) return null;
   const hex = normalizeHex(bruto);
-  if (hex === null) throw new CampoInvalido(`${rotulo} precisa ser um hex como #C2317A.`);
+  if (hex === null) throw new CampoInvalido(`${rotulo} precisa ser um hex como #277C71.`);
   return hex;
 }
 

@@ -1,3 +1,4 @@
+import { FotoForm } from "@/components/parceiro/FotoForm";
 import { PerfilForm } from "@/components/parceiro/PerfilForm";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
@@ -49,14 +50,20 @@ export default async function Page() {
       />
 
       <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[1.3fr_1fr]">
-        <Card title="Seus dados" icone="pencil">
-          <PerfilForm perfil={perfil} expiraEmHoras={config.limits.pendingExpiresHours} />
-        </Card>
+        <div className="flex flex-col gap-[18px]">
+          <Card title="Sua foto" icone="user">
+            <FotoForm nome={perfil.nome} foto={perfil.foto} />
+          </Card>
+
+          <Card title="Seus dados" icone="pencil">
+            <PerfilForm perfil={perfil} expiraEmHoras={config.limits.pendingExpiresHours} />
+          </Card>
+        </div>
 
         <div className="flex flex-col gap-[18px]">
           <Card title="Como você aparece" icone="user">
             <div className="flex items-start gap-3.5">
-              <Avatar name={perfil.nome} size="lg" />
+              <Avatar name={perfil.nome} photoUrl={perfil.foto} size="lg" />
               <div className="min-w-0">
                 <div className="font-display text-[24px] font-bold leading-[1.05]">
                   {perfil.nome || "Sem nome"}

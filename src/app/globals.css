@@ -18,31 +18,31 @@
  */
 :root {
   /* da marca — sobrescritas por empresa */
-  --cor-ink: #2A1B26;
-  --cor-mist: #FDF8FB;
+  --cor-ink: #152131;
+  --cor-mist: #F8FDFC;
   --cor-surface: #FFFFFF;
-  --cor-blush: #FCEDF4;
-  --cor-accent: #C2317A;
-  --cor-accent-10: #C2317A1A;
-  --cor-accent-12: #C2317A1F;
-  --cor-accent-line: #E7B3CC;
+  --cor-blush: #EEFBFA;
+  --cor-accent: #277C71;
+  --cor-accent-10: #277C711A;
+  --cor-accent-12: #277C711F;
+  --cor-accent-line: #ADCDC9;
   --cor-on-accent: #FFFFFF;
-  --cor-on-soft: #C2317A;
-  --cor-deep: #8E1E58;
-  --cor-line: #F3E4EC;
-  --cor-line2: #EAD6E1;
-  --cor-stone: #8E7C86;
-  --cor-stone-dark: #6E5F68;
-  --cor-muted: #B3A3AC;
-  --cor-faint: #BFAFB8;
-  --cor-pale: #C6B8C0;
-  --cor-ghost: #D9C3CF;
+  --cor-on-soft: #277C71;
+  --cor-deep: #195B51;
+  --cor-line: #E5F2F0;
+  --cor-line2: #D7E9E6;
+  --cor-stone: #7D8D8A;
+  --cor-stone-dark: #606D6A;
+  --cor-muted: #A4B2AF;
+  --cor-faint: #B0BEBB;
+  --cor-pale: #B9C5C3;
+  --cor-ghost: #C4D8D4;
 
   /* fixas */
-  --cor-ink-night: #1E1319;
-  --cor-night-text: #F1DCE7;
-  --cor-off: #948A90;
-  --cor-off-soft: #F4F1F3;
+  --cor-ink-night: #0F1822;
+  --cor-night-text: #DCE9E7;
+  --cor-off: #8A9493;
+  --cor-off-soft: #F1F4F4;
   --cor-gold: #C98A2E;
   --cor-gold-soft: #FBF1DE;
   --cor-gold-wash: #FFFAF0;
@@ -189,4 +189,19 @@ h3 {
   .presente-aviso {
     animation: none;
   }
+}
+
+/* Agenda do Parceiro em grade: o que está fora da disponibilidade fica
+   listrado, e a folga do dia inteiro, cinza. Só variáveis — muda com a marca. */
+.agenda-fora {
+  background-color: var(--cor-mist);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--cor-line) 0 1px,
+    transparent 1px 7px
+  );
+}
+
+.agenda-folga {
+  background-color: var(--cor-off-soft);
 }

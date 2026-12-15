@@ -68,7 +68,7 @@ export function NovaEmpresaForm({ termoEmpresa }: { termoEmpresa: string }) {
           maxLength={9}
           disabled={enviando}
           className={CONTROLE_MONO}
-          placeholder="#C2317A"
+          placeholder="#277C71"
         />
       </Field>
 

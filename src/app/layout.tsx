@@ -68,7 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt-BR"
       className={`${darkerGrotesque.variable} ${instrumentSans.variable} ${ibmPlexMono.variable} h-full`}
       // As cores da marca de quem está logado, já na primeira resposta do servidor:
-      // sem piscar o magenta padrão antes da marca da empresa.
+      // sem piscar o verde-azulado padrão antes da marca da empresa.
       style={variaveisDoTema(theme) as CSSProperties}
     >
       <body className="min-h-full">

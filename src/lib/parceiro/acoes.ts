@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth/session";
 import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
 import {
   CampoInvalido,
+  falha,
   ehId,
   inteiro,
   lista,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 import { carregarOcupacoes } from "./dados";
+import { BUCKET_DE_FOTOS, caminhoDaFoto, caminhoNoLink, ehTipoDeFoto, problemaNaFoto } from "./foto";
 import { lerGrade, linhasDaFolga, noRelogio, sessoesNoBloqueio, validarGrade } from "./grade";
 import { HorarioInvalido, paraMinutos } from "./horarios";
 import { fuso as campoFuso, senioridade as campoSenioridade } from "./validacao";
@@ -245,5 +247,81 @@ export async function salvarPerfilAcao(
 
     refresh();
     return sucesso("Perfil salvo.");
+  });
+}
+
+/**
+ * A foto do Parceiro: sobe para `fotos/<id>/…` e grava o link público em
+ * `profiles.photo_url`.
+ *
+ * Pelo cliente da sessão, como o resto deste arquivo: a policy do Storage só
+ * deixa o Parceiro escrever na própria pasta, e o privilégio de coluna da
+ * Etapa 3 já dava a ele `photo_url`. A tela reduz a imagem antes; aqui o tipo
+ * e o tamanho são conferidos de novo, porque a tela não é garantia.
+ *
+ * A foto anterior é apagada depois que a nova está gravada — se apagar falhar,
+ * sobra um arquivo órfão, nunca um perfil sem foto.
+ */
+export async function salvarFotoAcao(_anterior: FormState, form: FormData): Promise<FormState> {
+  const userId = await exigeParceiro();
+
+  const arquivo = form.get("foto");
+  if (!(arquivo instanceof File)) return falha("Escolha uma foto.");
+  const problema = problemaNaFoto(arquivo.type, arquivo.size);
+  if (problema !== null || !ehTipoDeFoto(arquivo.type)) return falha(problema ?? "Escolha uma foto.");
+  const tipo = arquivo.type;
+
+  return validando(async () => {
+    const supabase = await createClient();
+
+    const antes = await supabase.from("profiles").select("photo_url").eq("id", userId).maybeSingle();
+    if (antes.error !== null) throw new Error(`perfil: ${antes.error.message}`);
+    const linkAntigo = typeof antes.data?.photo_url === "string" ? antes.data.photo_url : null;
+
+    const caminho = caminhoDaFoto(userId, tipo, Date.now());
+    const subiu = await supabase.storage
+      .from(BUCKET_DE_FOTOS)
+      .upload(caminho, arquivo, { contentType: tipo, cacheControl: "31536000", upsert: false });
+    if (subiu.error !== null) {
+      // O Storage recusa por tipo, tamanho ou policy; a pessoa não tem o que
+      // corrigir no formulário além de tentar outra foto. O detalhe vai pro log.
+      console.error("enviar foto do Parceiro:", subiu.error.message);
+      throw new CampoInvalido("Não consegui enviar a foto agora. Tente de novo ou use outra imagem.");
+    }
+
+    const link = supabase.storage.from(BUCKET_DE_FOTOS).getPublicUrl(caminho).data.publicUrl;
+    const gravou = await supabase.from("profiles").update({ photo_url: link }).eq("id", userId);
+    if (gravou.error !== null) {
+      await supabase.storage.from(BUCKET_DE_FOTOS).remove([caminho]);
+      throw new Error(`gravar foto: ${gravou.error.message}`);
+    }
+
+    const velho = caminhoNoLink(linkAntigo, userId);
+    if (velho !== null) await supabase.storage.from(BUCKET_DE_FOTOS).remove([velho]);
+
+    refresh();
+    return sucesso("Foto salva. É ela que aparece na busca.");
+  });
+}
+
+/** Tira a foto: o perfil volta às iniciais e o arquivo sai do bucket. */
+export async function tirarFotoAcao(): Promise<FormState> {
+  const userId = await exigeParceiro();
+
+  return validando(async () => {
+    const supabase = await createClient();
+
+    const antes = await supabase.from("profiles").select("photo_url").eq("id", userId).maybeSingle();
+    if (antes.error !== null) throw new Error(`perfil: ${antes.error.message}`);
+    const linkAntigo = typeof antes.data?.photo_url === "string" ? antes.data.photo_url : null;
+
+    const gravou = await supabase.from("profiles").update({ photo_url: null }).eq("id", userId);
+    if (gravou.error !== null) throw new Error(`tirar foto: ${gravou.error.message}`);
+
+    const velho = caminhoNoLink(linkAntigo, userId);
+    if (velho !== null) await supabase.storage.from(BUCKET_DE_FOTOS).remove([velho]);
+
+    refresh();
+    return sucesso("Foto removida.");
   });
 }

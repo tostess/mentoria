@@ -55,7 +55,8 @@ export function navFor(shell: Shell, t: Terms): NavItem[] {
     case "partner":
       return [
         { href: "/parceiro/inicio", label: "Início", icone: "home" },
-        { href: "/parceiro/sessoes", label: cap(t.sessions), icone: "calendar" },
+        { href: "/parceiro/agenda", label: "Agenda", icone: "calendar" },
+        { href: "/parceiro/sessoes", label: cap(t.sessions), icone: "inbox" },
         { href: "/parceiro/disponibilidade", label: "Disponibilidade", icone: "calendar-clock" },
         { href: "/parceiro/perfil", label: "Meu perfil", icone: "user" },
       ];
