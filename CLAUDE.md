@@ -651,6 +651,11 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   reaproveitam os componentes de Sessões.
 - **Vitrine de Parceiros com foto grande** (15/12/2026): cartão 4:5 com o rosto no terço de cima,
   visual leve; sem foto, iniciais grandes sobre o blush (`FotoDoParceiro`).
+- **Foto do Parceiro** (15/12/2026): o próprio Parceiro envia em `/parceiro/perfil` (`FotoForm`),
+  reduzida no navegador para 1000 px em JPEG (`lib/imagem/reduzir.ts`). Bucket `fotos` **público**
+  para leitura (o link vai direto em `<img>`); escrita pelo cliente da sessão, só na própria pasta
+  `<id>/…` e só com `user_role = partner` (policies na migração `foto_do_parceiro`). Carimbo no nome
+  troca o link a cada envio; a foto antiga é apagada depois que a nova está gravada.
 - Modelo B2B: RH compra bloco de fichas e distribui. Multi-tenant é o produto. **Ampliado em
   01/10/2026:** a plataforma também atende Profissional avulso, pessoa física — ver "Profissional
   avulso", no topo. O canal B2B continua de pé; o avulso se soma a ele.

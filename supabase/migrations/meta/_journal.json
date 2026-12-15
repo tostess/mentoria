@@ -71,6 +71,13 @@
       "when": 1791339826428,
       "tag": "20261007022346_cadastro_anonimizado",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797361470551,
+      "tag": "20261215190430_foto_do_parceiro",
+      "breakpoints": true
     }
   ]
 }

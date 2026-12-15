@@ -23,6 +23,8 @@ import type { DiaDaSemana, Excecao, Ocupacao, RegraSemanal } from "@/lib/schedul
 export type PerfilDoParceiro = {
   nome: string;
   email: string;
+  /** Link público da foto no bucket `fotos`, ou `null` — aí a vitrine mostra iniciais. */
+  foto: string | null;
   fuso: string;
   headline: string | null;
   bio: string | null;
@@ -55,7 +57,7 @@ export async function carregarPerfil(userId: string): Promise<PerfilDoParceiro |
   // `Promise.all` é seguro aqui: estas consultas vão por HTTP ao PostgREST, não
   // pela conexão Drizzle de `max: 1` que não tolera consulta concorrente.
   const [perfil, parceiro] = await Promise.all([
-    supabase.from("profiles").select("name, email, timezone").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("name, email, photo_url, timezone").eq("id", userId).maybeSingle(),
     supabase
       .from("partners")
       .select(
@@ -75,6 +77,7 @@ export async function carregarPerfil(userId: string): Promise<PerfilDoParceiro |
   return {
     nome: texto(p.name) ?? "",
     email: texto(p.email) ?? "",
+    foto: texto(p.photo_url),
     fuso: texto(p.timezone) ?? "America/Sao_Paulo",
     headline: texto(q.headline),
     bio: texto(q.bio),
