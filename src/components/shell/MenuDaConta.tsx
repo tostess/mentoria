@@ -18,9 +18,12 @@ import { sair } from "@/lib/auth/actions";
 export function MenuDaConta({
   email,
   senhaProvisoria,
+  sobreEscuro = false,
 }: {
   email: string | null;
   senhaProvisoria: boolean;
+  /** Botão claro sobre o menu escuro do admin; o menu que abre continua claro. */
+  sobreEscuro?: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
   const [janela, setJanela] = useState<ModoDaJanela | null>(senhaProvisoria ? "aviso" : null);
@@ -93,13 +96,20 @@ export function MenuDaConta({
         aria-expanded={aberto}
         aria-controls={aberto ? idMenu : undefined}
         onClick={() => setAberto((a) => !a)}
-        className="flex w-full items-center gap-2 rounded-[9px] px-2.5 py-2 text-left transition-colors hover:bg-mist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className={`flex w-full items-center gap-2 rounded-[9px] px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          sobreEscuro ? "hover:bg-white/10" : "hover:bg-mist"
+        }`}
       >
-        <Icone nome="user" tamanho={15} className="text-faint" />
+        <Icone nome="user" tamanho={15} className={sobreEscuro ? "text-night-text/60" : "text-faint"} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[12.5px] font-semibold text-ink">Minha conta</span>
+          <span className={`block text-[12.5px] font-semibold ${sobreEscuro ? "text-white" : "text-ink"}`}>
+            Minha conta
+          </span>
           {email !== null && (
-            <span className="block truncate font-mono text-[10px] text-faint" title={email}>
+            <span
+              className={`block truncate font-mono text-[10px] ${sobreEscuro ? "text-night-text/60" : "text-faint"}`}
+              title={email}
+            >
               {email}
             </span>
           )}
@@ -113,7 +123,7 @@ export function MenuDaConta({
         <Icone
           nome="chevron-up"
           tamanho={14}
-          className={`text-faint transition-transform ${aberto ? "" : "rotate-180"}`}
+          className={`transition-transform ${sobreEscuro ? "text-night-text/60" : "text-faint"} ${aberto ? "" : "rotate-180"}`}
         />
       </button>
 

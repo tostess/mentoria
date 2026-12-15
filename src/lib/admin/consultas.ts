@@ -618,3 +618,24 @@ export async function listarPagamentos(userId: string): Promise<PagamentoNaLista
     criadoEm: new Date(l.criado_em),
   }));
 }
+
+/**
+ * O RH da empresa com acesso ativo, para a operadora "agir como a empresa".
+ * Uma pessoa basta: o painel do RH é o mesmo para qualquer uma delas.
+ */
+export async function rhDaEmpresa(orgId: string): Promise<{ id: string; nome: string } | null> {
+  const [linha] = await getDb()
+    .select({ id: profiles.id, nome: profiles.name })
+    .from(profiles)
+    .where(
+      and(
+        eq(profiles.orgId, orgId),
+        eq(profiles.role, "org_admin"),
+        eq(profiles.active, true),
+        isNull(profiles.deletedAt),
+      ),
+    )
+    .orderBy(asc(profiles.createdAt))
+    .limit(1);
+  return linha ?? null;
+}

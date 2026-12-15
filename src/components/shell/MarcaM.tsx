@@ -12,7 +12,17 @@ const PESSOA_DIREITA =
  * Personalização. Os vãos entre as formas são recortados (máscara), então o
  * logo funciona sobre qualquer fundo.
  */
-export function MarcaM({ className, titulo }: { className?: string; titulo: string }) {
+export function MarcaM({
+  className,
+  titulo,
+  sobreEscuro = false,
+}: {
+  className?: string;
+  titulo: string;
+  /** No menu escuro do admin a pessoa da esquerda fica clara, para aparecer. */
+  sobreEscuro?: boolean;
+}) {
+  const corDaEsquerda = sobreEscuro ? "var(--cor-night-text)" : "var(--cor-ink)";
   const id = useId().replace(/:/g, "");
   const recorte = `m-recorte-${id}`;
   const traco = `m-traco-${id}`;
@@ -34,11 +44,11 @@ export function MarcaM({ className, titulo }: { className?: string; titulo: stri
       </defs>
       <g mask={`url(#${traco})`}>
         <g mask={`url(#${recorte})`}>
-          <polygon points={PESSOA_ESQUERDA} fill="var(--cor-ink)" />
+          <polygon points={PESSOA_ESQUERDA} fill={corDaEsquerda} />
         </g>
         <polygon points={PESSOA_DIREITA} fill="var(--cor-accent)" />
       </g>
-      <circle cx={292} cy={228} r={45} fill="var(--cor-ink)" />
+      <circle cx={292} cy={228} r={45} fill={corDaEsquerda} />
       <circle cx={518} cy={272} r={45} fill="var(--cor-accent)" />
     </svg>
   );

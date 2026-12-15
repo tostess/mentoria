@@ -79,3 +79,42 @@ export function navFor(shell: Shell, t: Terms): NavItem[] {
       ];
   }
 }
+
+/** Item do menu do admin, com contador opcional (o que espera decisão). */
+export type ItemDoAdmin = NavItem & { contador?: number };
+
+/** Grupo do menu lateral do admin, no modelo dos outros projetos (CISA). */
+export type GrupoDoAdmin = { titulo: string; itens: ItemDoAdmin[] };
+
+/**
+ * O menu do admin agrupado por assunto, no modelo do painel do CISA: o que
+ * pede decisão primeiro, com contador; depois as pessoas e a plataforma.
+ * Mesmas rotas de `navFor("admin")`, que continua servindo a galeria.
+ */
+export function gruposDoAdmin(t: Terms, contadores: { cadastros: number }): GrupoDoAdmin[] {
+  return [
+    { titulo: "Painel", itens: [{ href: "/admin/painel", label: "Início", icone: "dashboard" }] },
+    {
+      titulo: "Decisões",
+      itens: [
+        { href: "/admin/cadastros", label: "Cadastros", icone: "user-check", contador: contadores.cadastros },
+        { href: "/admin/fila", label: "Fila de decisões", icone: "inbox" },
+      ],
+    },
+    {
+      titulo: "Pessoas",
+      itens: [
+        { href: "/admin/empresas", label: t.orgs, icone: "building" },
+        { href: "/admin/parceiros", label: t.partners, icone: "handshake" },
+        { href: "/admin/contas-pessoais", label: t.individuals, icone: "user" },
+      ],
+    },
+    {
+      titulo: "Plataforma",
+      itens: [
+        { href: "/admin/atividade", label: "Atividade", icone: "history" },
+        { href: "/admin/personalizacao", label: "Personalização", icone: "palette" },
+      ],
+    },
+  ];
+}

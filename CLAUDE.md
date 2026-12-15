@@ -644,6 +644,24 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 
 ## Decisões tomadas
 
+- **Admin no modelo do CISA** (15/12/2026, pedido do João por voz: "o modelo que a gente usa hoje nos
+  outros projetos"). A casca da operadora é `AdminShell`: menu lateral escuro (`bg-ink-night`, o
+  `SidebarRecolhivel escura`), navegação agrupada por `gruposDoAdmin` em `lib/roles.ts` (Painel ·
+  Decisões · Pessoas · Plataforma), item ativo branco, contador em pílula e o menu da conta no pé.
+  O contador de cadastros é lido **no layout** por PostgREST (a RLS deixa só admin e moderador), nunca
+  por Drizzle na sidebar — a regra da conexão `max: 1`. O painel abre com três cartões coloridos que
+  levam à fila (cadastros, empresas abaixo de 40%, fichas não alocadas) e, para a operadora, "Atalhos".
+  `navFor("admin")` continua existindo para a galeria do design.
+- **"Agir como"** (15/12/2026, pedido do João: "para a gente conseguir testar mais rápido"). Só a
+  operadora (`admin`; moderador não) entra na conta de um Parceiro, Profissional ou RH ativo, pelo botão
+  "Agir como" das páginas de cada um (empresa: o primeiro RH ativo, quando houver). Sem senha: o
+  servidor gera um token de entrada (`generateLink` magiclink, nada vai por e-mail) e o consome na hora
+  com `verifyOtp`; a sessão deste navegador vira a da pessoa, então JWT, RLS e telas são as dela.
+  A volta usa um bilhete assinado (HMAC com a chave secreta, `lib/agir-como/token.ts`, 2 h, cookie
+  `httpOnly`) que só vale na sessão da pessoa, e confere de novo que quem volta é admin ativo.
+  `signOut` sempre `local` — o padrão derruba todas as sessões da conta, e a conta é da pessoa.
+  Entrada e volta gravam `agir_como` e `deixar_de_agir_como`; o que se faz no meio sai no nome da
+  pessoa e é real (o banco de teste é o de produção). A faixa no topo do `AppShell` avisa isso enquanto dura.
 - **Agenda do Parceiro em grade, estilo Teams** (15/12/2026, pedido do João), a mesma linguagem do
   Colo: `/parceiro/agenda` (Dia · Semana útil · Semana · Mês), no fuso do Parceiro. Regras de grade
   em `lib/parceiro/calendario.ts` (puro, testado); o livre do dia vem de `faixasDoDia` do motor.

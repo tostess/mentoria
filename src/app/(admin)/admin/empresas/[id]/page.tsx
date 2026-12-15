@@ -1,3 +1,4 @@
+import { BotaoAgirComo } from "@/components/agir-como/BotaoAgirComo";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -20,6 +21,7 @@ import {
   buscarEmpresa,
   listarColaboradores,
   listarLancamentosDoContrato,
+  rhDaEmpresa,
 } from "@/lib/admin/consultas";
 import { requireRole } from "@/lib/auth/session";
 import { loadAppConfig, loadTerms } from "@/lib/config/load";
@@ -61,6 +63,8 @@ export default async function Page({
   // consulta Drizzle concorrente nela trava.
   const colaboradores = await listarColaboradores(empresa.id);
   const lancamentos = await listarLancamentosDoContrato(empresa.id);
+  // Quem a operadora vira para "agir como a empresa": o painel do RH.
+  const rh = sessao.role === "admin" ? await rhDaEmpresa(empresa.id) : null;
 
   const ehOperadora = sessao.role === "admin";
   const alocadas = empresa.contratadas - empresa.saldo;
@@ -81,7 +85,10 @@ export default async function Page({
         title={empresa.nome}
         description={periodoDoContrato(empresa.inicio, empresa.fim)}
         actions={
-          empresa.ativa ? <Pill variant="on">Ativa</Pill> : <Pill variant="off">Inativa</Pill>
+          <>
+            {empresa.ativa ? <Pill variant="on">Ativa</Pill> : <Pill variant="off">Inativa</Pill>}
+            {rh !== null && <BotaoAgirComo id={rh.id} nome={rh.nome} />}
+          </>
         }
       />
 

@@ -9,15 +9,19 @@ import { MarcaM } from "./MarcaM";
  * no lugar do nome escrito, pintado com as cores da marca escolhida em
  * Personalização; empresa com nome ou logotipo próprio continua com os dela.
  */
-export function Brand({ sub }: { sub: string }) {
+export function Brand({ sub, sobreEscuro = false }: { sub: string; sobreEscuro?: boolean }) {
   const theme = useTheme();
   const marcaPadrao = !theme.logoUrl && theme.platformName === DEFAULT_THEME.platformName;
 
   if (marcaPadrao) {
     return (
       <div className="flex items-center gap-2.5 px-1">
-        <MarcaM titulo={theme.platformName} className="h-10 w-10 shrink-0" />
-        <div className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">{sub}</div>
+        <MarcaM titulo={theme.platformName} sobreEscuro={sobreEscuro} className="h-10 w-10 shrink-0" />
+        <div
+          className={`font-mono text-[9.5px] uppercase tracking-[0.12em] ${sobreEscuro ? "text-night-text/60" : "text-muted"}`}
+        >
+          {sub}
+        </div>
       </div>
     );
   }
@@ -38,7 +42,11 @@ export function Brand({ sub }: { sub: string }) {
         <div className="font-display text-[22px] font-bold leading-none tracking-[-0.01em]">
           {theme.platformName}
         </div>
-        <div className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-muted">{sub}</div>
+        <div
+          className={`font-mono text-[9.5px] uppercase tracking-[0.12em] ${sobreEscuro ? "text-night-text/60" : "text-muted"}`}
+        >
+          {sub}
+        </div>
       </div>
     </div>
   );

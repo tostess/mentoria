@@ -1,6 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { COOKIE_AGINDO_COMO } from "@/lib/agir-como/token";
 import { pedidoPendenteDoLogin } from "@/lib/cadastro";
 import { CampoInvalido, email as campoEmail, falha, sucesso, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
@@ -81,8 +83,13 @@ export async function entrar(_anterior: EntrarState, formData: FormData): Promis
 }
 
 export async function sair(): Promise<void> {
+  // Saindo enquanto age como alguém: só este navegador. O `signOut` padrão
+  // derruba todas as sessões da conta — e a conta é da pessoa, não da operadora.
+  const cookieStore = await cookies();
+  const agindo = cookieStore.has(COOKIE_AGINDO_COMO);
+  if (agindo) cookieStore.delete(COOKIE_AGINDO_COMO);
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut(agindo ? { scope: "local" } : undefined);
   redirect("/entrar");
 }
 

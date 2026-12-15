@@ -326,6 +326,21 @@ export const ACOES = {
       ...daEmpresa(ev),
     ],
   },
+  /**
+   * "Agir como": a operadora entrou na conta de alguém para ver e testar o que
+   * a pessoa vê. O que for feito depois sai no nome da pessoa; este registro é
+   * o que diz que, naquele intervalo, quem estava na tela era a operadora.
+   */
+  agir_como: {
+    icone: () => "user-check",
+    tom: () => "accent",
+    predicado: (ev) => [fraco("entrou na conta de "), forte(nomeDoAlvo(ev)), fraco(" para agir como a pessoa"), ...daEmpresa(ev)],
+  },
+  deixar_de_agir_como: {
+    icone: () => "log-out",
+    tom: () => "neutral",
+    predicado: (ev) => [fraco("saiu da conta de "), forte(nomeDoAlvo(ev)), fraco(" e voltou ao admin")],
+  },
 } as const satisfies Record<string, Definicao>;
 
 export type AcaoAuditada = keyof typeof ACOES;
@@ -386,6 +401,8 @@ export function rotuloDaAcao(acao: AcaoAuditada, t: Terms): string {
     reativar_conta: "Reativar acesso",
     redefinir_senha: "Nova senha",
     corrigir_presenca: "Correção de presença",
+    agir_como: "Agir como",
+    deixar_de_agir_como: "Voltar ao admin",
   };
   return cap(ROTULOS[acao]);
 }
