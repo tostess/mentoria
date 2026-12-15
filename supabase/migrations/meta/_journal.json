@@ -78,6 +78,20 @@
       "when": 1797361470551,
       "tag": "20261215190430_foto_do_parceiro",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797377939989,
+      "tag": "20261215233859_chat_e_planos",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797378109350,
+      "tag": "20261215234149_plano_org_do_profissional",
+      "breakpoints": true
     }
   ]
 }
