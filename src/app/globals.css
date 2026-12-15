@@ -190,3 +190,18 @@ h3 {
     animation: none;
   }
 }
+
+/* Agenda do Parceiro em grade: o que está fora da disponibilidade fica
+   listrado, e a folga do dia inteiro, cinza. Só variáveis — muda com a marca. */
+.agenda-fora {
+  background-color: var(--cor-mist);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--cor-line) 0 1px,
+    transparent 1px 7px
+  );
+}
+
+.agenda-folga {
+  background-color: var(--cor-off-soft);
+}

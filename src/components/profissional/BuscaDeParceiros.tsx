@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Avatar } from "@/components/ui/Avatar";
+import { FotoDoParceiro } from "@/components/profissional/FotoDoParceiro";
 import { Busca, Chip, normalizar } from "@/components/ui/Busca";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icone } from "@/components/ui/Icone";
@@ -85,43 +85,42 @@ export function BuscaDeParceiros({
           description={parceiros.length === 0 ? "Volte em breve." : "Tente outra área ou apague a busca."}
         />
       ) : (
-        <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {visiveis.map((p) => (
             <li key={p.id}>
               <Link
                 href={`/parceiros/${p.id}`}
-                className="group flex h-full flex-col gap-3 rounded-[14px] border border-line bg-surface p-[18px] transition-[border-color,box-shadow] duration-150 hover:border-line2 hover:shadow-[0_10px_30px_-22px_rgba(42,27,38,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="group flex h-full flex-col overflow-hidden rounded-[22px] bg-surface ring-1 ring-line transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-28px_var(--cor-ink)] hover:ring-line2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <div className="flex items-center gap-3">
-                  <Avatar name={p.nome} photoUrl={p.foto} />
-                  <div className="min-w-0">
-                    <div className="truncate text-[15px] font-semibold">{p.nome}</div>
-                    {p.chamada && (
-                      <div className="text-[12.5px] leading-[1.35] text-stone">{p.chamada}</div>
+                <div className="relative">
+                  <FotoDoParceiro nome={p.nome} foto={p.foto} zoomNoHover />
+                  <span
+                    className={`absolute bottom-3 left-3 right-3 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] backdrop-blur-sm ${p.proximo ? "bg-surface/90 text-ink" : "bg-surface/75 text-stone"}`}
+                  >
+                    <Icone nome="calendar" tamanho={13} className={p.proximo ? "text-accent" : "text-muted"} />
+                    {p.proximo ? (
+                      <span className="truncate">
+                        Próximo horário <span className="font-mono">{p.proximo}</span>
+                      </span>
+                    ) : (
+                      <span className="truncate">Sem horário nos próximos {horizonteDias} dias</span>
                     )}
-                  </div>
+                  </span>
                 </div>
-                {p.areas.length > 0 && (
-                  <div className="flex flex-wrap gap-[5px]">
-                    {p.areas.map((a) => (
-                      <Tag key={a}>{a}</Tag>
-                    ))}
+                <div className="flex flex-1 flex-col gap-2 px-4 pb-4 pt-3.5">
+                  <div className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate font-display text-[22px] font-semibold leading-none">{p.nome}</span>
+                    <Icone nome="chevron-right" tamanho={16} className="text-ghost transition-colors group-hover:text-accent" />
                   </div>
-                )}
-                <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-[11px] text-[12.5px] text-stone">
-                  {p.proximo ? (
-                    <>
-                      <span>Próximo horário</span>
-                      <span className="ml-auto font-mono text-[12px] text-ink">{p.proximo}</span>
-                    </>
-                  ) : (
-                    <span>Sem horário nos próximos {horizonteDias} dias</span>
+                  {p.chamada && <p className="line-clamp-2 text-[13px] leading-[1.4] text-stone">{p.chamada}</p>}
+                  {p.areas.length > 0 && (
+                    <div className="mt-auto flex flex-wrap gap-[5px] pt-1">
+                      {p.areas.slice(0, 3).map((a) => (
+                        <Tag key={a}>{a}</Tag>
+                      ))}
+                      {p.areas.length > 3 && <Tag>+{p.areas.length - 3}</Tag>}
+                    </div>
                   )}
-                  <Icone
-                    nome="chevron-right"
-                    tamanho={15}
-                    className="text-ghost group-hover:text-accent"
-                  />
                 </div>
               </Link>
             </li>

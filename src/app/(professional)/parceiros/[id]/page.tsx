@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/shell/PageHeader";
 import {
   AgendarComParceiro,
   type DiaOferecido,
 } from "@/components/profissional/AgendarComParceiro";
-import { Avatar } from "@/components/ui/Avatar";
-import { Card } from "@/components/ui/Card";
+import { FotoDoParceiro } from "@/components/profissional/FotoDoParceiro";
 import { Tag } from "@/components/ui/Tag";
 import { requireRole } from "@/lib/auth/session";
 import { deOndeVemAFicha } from "@/lib/profissional/conta";
@@ -82,19 +80,34 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <>
-      <PageHeader
-        eyebrow={
-          <nav aria-label="Trilha">
-            <Link href="/parceiros" className="hover:text-accent">
-              {t.partners}
-            </Link>{" "}
-            › {parceiro.nome}
-          </nav>
-        }
-        title={parceiro.nome}
-        description={subtitulo || undefined}
-        lead={<Avatar name={parceiro.nome} photoUrl={parceiro.foto} size="lg" />}
-      />
+      <nav aria-label="Trilha" className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-stone">
+        <Link href="/parceiros" className="hover:text-accent">
+          {t.partners}
+        </Link>{" "}
+        › {parceiro.nome}
+      </nav>
+
+      <section className="mb-7 grid grid-cols-1 items-center gap-6 sm:grid-cols-[minmax(0,260px)_1fr] lg:gap-10">
+        <FotoDoParceiro
+          nome={parceiro.nome}
+          foto={parceiro.foto}
+          className="mx-auto w-full max-w-[300px] rounded-[28px] shadow-[0_24px_50px_-34px_var(--cor-ink)] ring-1 ring-line"
+        />
+        <div className="min-w-0">
+          <h1 className="text-[38px] leading-none lg:text-[48px]">{parceiro.nome}</h1>
+          {subtitulo && <p className="mt-2.5 max-w-[55ch] text-[15px] text-stone">{subtitulo}</p>}
+          {parceiro.bio && (
+            <p className="mt-4 max-w-[60ch] whitespace-pre-line text-[14.5px] leading-[1.6] text-ink">{parceiro.bio}</p>
+          )}
+          {(parceiro.areas.length > 0 || parceiro.habilidades.length > 0) && (
+            <div className="mt-4 flex flex-wrap gap-[5px]">
+              {[...parceiro.areas, ...parceiro.habilidades].map((item) => (
+                <Tag key={item}>{item}</Tag>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
 
       <div className="flex flex-col gap-[18px]">
         <AgendarComParceiro
@@ -113,19 +126,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           termos={{ ficha: t.ficha, fichas: t.fichas, sessao: t.session }}
           deOndeVemAFicha={deOndeVemAFicha(sessao.tipoDeConta, t)}
         />
-
-        {(parceiro.bio || parceiro.areas.length > 0 || parceiro.habilidades.length > 0) && (
-          <Card title="Sobre" className="lg:max-w-[calc(60%-7px)]">
-            {parceiro.bio && <p className="whitespace-pre-line text-[14px]">{parceiro.bio}</p>}
-            {(parceiro.areas.length > 0 || parceiro.habilidades.length > 0) && (
-              <div className="mt-3 flex flex-wrap gap-[5px]">
-                {[...parceiro.areas, ...parceiro.habilidades].map((item) => (
-                  <Tag key={item}>{item}</Tag>
-                ))}
-              </div>
-            )}
-          </Card>
-        )}
       </div>
     </>
   );

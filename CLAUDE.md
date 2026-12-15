@@ -644,6 +644,13 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 
 ## Decisões tomadas
 
+- **Agenda do Parceiro em grade, estilo Teams** (15/12/2026, pedido do João), a mesma linguagem do
+  Colo: `/parceiro/agenda` (Dia · Semana útil · Semana · Mês), no fuso do Parceiro. Regras de grade
+  em `lib/parceiro/calendario.ts` (puro, testado); o livre do dia vem de `faixasDoDia` do motor.
+  Clicar no vazio não marca nada: quem marca é o Profissional. Ações (confirmar, recusar, sala)
+  reaproveitam os componentes de Sessões.
+- **Vitrine de Parceiros com foto grande** (15/12/2026): cartão 4:5 com o rosto no terço de cima,
+  visual leve; sem foto, iniciais grandes sobre o blush (`FotoDoParceiro`).
 - Modelo B2B: RH compra bloco de fichas e distribui. Multi-tenant é o produto. **Ampliado em
   01/10/2026:** a plataforma também atende Profissional avulso, pessoa física — ver "Profissional
   avulso", no topo. O canal B2B continua de pé; o avulso se soma a ele.
