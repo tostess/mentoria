@@ -43,6 +43,7 @@ export default async function Page() {
   const cadastrosEsperando = await contarPendentes();
 
   const ehOperadora = sessao.role === "admin";
+  const empresasComPoucoUso = utilizacao.filter((l) => l.taxa !== null && l.taxa < 40).length;
 
   return (
     <>
@@ -67,26 +68,43 @@ export default async function Page() {
       />
 
       <div className="flex flex-col gap-[18px]">
-        {cadastrosEsperando > 0 && (
-          <Link
-            href="/admin/cadastros"
-            className="group flex items-center gap-3 rounded-[14px] border border-line bg-surface px-5 py-3.5 transition-colors hover:bg-mist"
-          >
-            <Icone nome="user-check" tamanho={18} className="text-stone" />
-            <span className="text-[13.5px] text-ink">
-              <span className="font-semibold">
-                {cadastrosEsperando === 1
-                  ? "1 pedido de cadastro"
-                  : `${cadastrosEsperando} pedidos de cadastro`}
-              </span>{" "}
-              {cadastrosEsperando === 1 ? "espera" : "esperam"} decisão.
-            </span>
-            <Icone
-              nome="chevron-right"
-              className="ml-auto text-ghost transition-colors group-hover:text-accent"
-            />
-          </Link>
-        )}
+        <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          {[
+            {
+              href: "/admin/cadastros",
+              numero: cadastrosEsperando,
+              titulo: cadastrosEsperando === 1 ? "Cadastro esperando decisão" : "Cadastros esperando decisão",
+              cor: "bg-accent text-on-accent",
+            },
+            {
+              href: "/admin/empresas",
+              numero: empresasComPoucoUso,
+              titulo:
+                empresasComPoucoUso === 1
+                  ? `${cap(t.org)} usando menos de 40%`
+                  : `${cap(t.orgs)} usando menos de 40%`,
+              cor: "bg-deep text-white",
+            },
+            {
+              href: "/admin/empresas",
+              numero: resumo.fichasEmContrato,
+              titulo: `${cap(t.fichas)} em contrato, não alocadas`,
+              cor: "bg-ink-night text-white",
+            },
+          ].map((c) => (
+            <li key={c.titulo}>
+              <Link
+                href={c.href}
+                className={`block rounded-[14px] p-5 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${c.cor}`}
+              >
+                <span className="block font-display text-[44px] font-bold leading-none tabular-nums">
+                  {c.numero}
+                </span>
+                <span className="mt-2 block text-[13.5px] font-semibold">{c.titulo}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
 
         <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           <Stat value={resumo.empresasAtivas} label={`${t.orgs} ativas`} icone="building" />
@@ -221,6 +239,29 @@ export default async function Page() {
             </Card>
           </div>
         </div>
+
+        {ehOperadora && (
+          <Card title="Atalhos" icone="plus">
+            <div className="flex flex-wrap gap-2.5">
+              <ButtonLink href="/admin/empresas">
+                <Icone nome="building" />
+                Nova {t.org.toLowerCase()}
+              </ButtonLink>
+              <ButtonLink href="/admin/parceiros" variant="ghost">
+                <Icone nome="user-plus" />
+                Novo {t.partner}
+              </ButtonLink>
+              <ButtonLink href="/admin/cadastros" variant="ghost">
+                <Icone nome="user-check" />
+                Decidir cadastros
+              </ButtonLink>
+              <ButtonLink href="/admin/personalizacao" variant="ghost">
+                <Icone nome="palette" />
+                Marcas das {t.orgs.toLowerCase()}
+              </ButtonLink>
+            </div>
+          </Card>
+        )}
       </div>
     </>
   );
