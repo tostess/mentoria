@@ -19,6 +19,8 @@ export type Colaborador = {
 export type ParceiroNaLista = {
   id: string;
   nome: string;
+  /** Link da foto no bucket `fotos`, ou `null` — aí a miniatura mostra iniciais. */
+  foto: string | null;
   email: string;
   headline: string | null;
   status: string;

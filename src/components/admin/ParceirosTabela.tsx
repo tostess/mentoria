@@ -100,7 +100,7 @@ export function ParceirosTabela({ parceiros }: { parceiros: ParceiroNaLista[] })
               >
                 <Td>
                   <div className="flex items-center gap-2.5">
-                    <Avatar name={parceiro.nome} size="sm" />
+                    <Avatar name={parceiro.nome} photoUrl={parceiro.foto} size="sm" />
                     <CellStack
                       title={
                         <Link

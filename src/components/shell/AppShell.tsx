@@ -12,19 +12,22 @@ export function AppShell({
   shell,
   session,
   saldo,
+  foto,
   children,
 }: {
   shell: Shell;
   session: Session;
   /** Saldo da carteira, quando a casca tem um para mostrar (Profissional). */
   saldo?: number | null;
+  /** Foto de quem está na conta (Parceiro), lida no layout. */
+  foto?: { url: string; nome: string } | null;
   children: ReactNode;
 }) {
   return (
     <div className="grid min-h-screen grid-cols-1 max-lg:content-start lg:grid-cols-[246px_1fr]">
       {/* Só aparece quando a operadora está agindo como esta pessoa. */}
       <AvisoAgindoComo />
-      <Sidebar shell={shell} session={session} saldo={saldo} />
+      <Sidebar shell={shell} session={session} saldo={saldo} foto={foto} />
       <main className="w-full max-w-[1140px] px-[18px] pb-[60px] pt-6 lg:px-10 lg:pb-[70px] lg:pt-[34px]">
         {children}
       </main>

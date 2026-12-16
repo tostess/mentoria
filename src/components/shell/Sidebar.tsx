@@ -11,10 +11,13 @@ export async function Sidebar({
   shell,
   session,
   saldo,
+  foto,
 }: {
   shell: Shell;
   session: Session;
   saldo?: number | null;
+  /** Foto de quem está na conta, lida no layout. */
+  foto?: { url: string; nome: string } | null;
 }) {
   const t = await loadTerms();
 
@@ -24,7 +27,12 @@ export async function Sidebar({
       <NavLinks items={navFor(shell, t)} />
 
       <div className="mt-auto">
-        <MenuDaConta email={session.email} senhaProvisoria={session.senhaProvisoria} />
+        <MenuDaConta
+          email={session.email}
+          senhaProvisoria={session.senhaProvisoria}
+          foto={foto?.url ?? null}
+          nome={foto?.nome ?? null}
+        />
       </div>
     </SidebarRecolhivel>
   );
