@@ -644,6 +644,20 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 
 ## Decisões tomadas
 
+- **Chat e planos de ação** (15/12/2026, pedido do João por voz; tabelas criadas em produção com o sim
+  dele, "Criar as tabelas"). Chat entre Parceiro e Profissional em `chat_messages`: só as duas pontas
+  leem; escrever exige mentoria `confirmed` ou `done` entre os dois (policy de insert); quem recebe só
+  marca `read_at` (privilégio de coluna + policy), a mensagem não se edita. A conversa continua legível
+  se a mentoria for cancelada depois, sem caixa de envio. Sem tempo real: a conversa aberta recarrega
+  a cada 15 s com a aba visível. Telas `/parceiro/conversas` e `/conversas`, abrir marca as recebidas
+  como lidas. Plano de ação é a tabela `goals` que já existia (do Profissional, `goals_own`, a RH não
+  lê — invariante 10) com `booking_id`, `created_by` e passos em `goal_steps`. O Parceiro cria plano só
+  para quem teve mentoria confirmada com ele, vê só os que criou e pode acrescentar passo; o
+  Profissional marca, tira passos, conclui, deixa de lado e cria os próprios em `/planos`. Quem criou e
+  de qual mentoria saiu são fixados por trigger (`fixa_autor_do_plano`); o `org_id` vem do perfil da
+  pessoa por trigger `SECURITY DEFINER` (`goals_org_do_profissional`), porque o Parceiro não lê esse
+  perfil pela RLS. Tudo pela sessão (PostgREST), sem Drizzle. Testado em produção num bloco revertido:
+  sem mentoria confirmada o banco recusa mensagem e plano, e outro Profissional não vê nada.
 - **Admin no modelo do CISA** (15/12/2026, pedido do João por voz: "o modelo que a gente usa hoje nos
   outros projetos"). A casca da operadora é `AdminShell`: menu lateral escuro (`bg-ink-night`, o
   `SidebarRecolhivel escura`), navegação agrupada por `gruposDoAdmin` em `lib/roles.ts` (Painel ·

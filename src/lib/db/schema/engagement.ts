@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   date,
+  index,
   integer,
   jsonb,
   pgPolicy,
@@ -74,7 +75,26 @@ export const partnerHours = pgTable(
   ],
 );
 
-/** Objetivo do Profissional. Escopo da empresa (invariante 9). */
+/**
+ * Mentoria entre o Parceiro e o Profissional: existe sessão dos dois que foi
+ * confirmada ou feita. É a porta do chat e do plano de ação criado pelo
+ * Parceiro — antes da primeira confirmação, um não fala com o outro.
+ */
+const mentoriaConfirmada = (parceiro: unknown, profissional: unknown) => sql`exists (
+  select 1 from bookings b
+  where b.partner_id = ${parceiro} and b.professional_id = ${profissional}
+    and b.status in ('confirmed','done')
+)`;
+
+/**
+ * Objetivo do Profissional, que é também o **plano de ação**. Escopo da empresa
+ * (invariante 9).
+ *
+ * O plano pode nascer da mentoria: `booking_id` diz de qual sessão, e
+ * `created_by` diz quem criou (o próprio Profissional ou o Parceiro que o
+ * atendeu). Quem gerencia é sempre o Profissional; o Parceiro lê e acrescenta
+ * passos só nos planos que criou.
+ */
 export const goals = pgTable(
   "goals",
   {
@@ -89,6 +109,8 @@ export const goals = pgTable(
     description: text("description"),
     status: text("status").notNull().default("active"),
     targetDate: date("target_date"),
+    bookingId: uuid("booking_id").references(() => bookings.id, { onDelete: "set null" }),
+    createdBy: uuid("created_by").references(() => profiles.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -100,6 +122,112 @@ export const goals = pgTable(
       to: authenticatedRole,
       using: sql`${t.professionalId} = auth.uid()`,
       withCheck: sql`${t.professionalId} = auth.uid()`,
+    }),
+    pgPolicy("goals_parceiro_le_os_que_criou", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${t.createdBy} = auth.uid() and auth_role() = 'partner'`,
+    }),
+    // O `org_id` não vem do cliente: o trigger `goals_org_do_profissional` copia o da
+    // pessoa atendida. O Parceiro nem consegue ler esse perfil pela RLS.
+    pgPolicy("goals_parceiro_cria_para_quem_atendeu", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.createdBy} = auth.uid() and auth_role() = 'partner'
+        and ${t.status} = 'active'
+        and ${mentoriaConfirmada(sql`auth.uid()`, t.professionalId)}
+        and (${t.bookingId} is null or exists (
+          select 1 from bookings b2 where b2.id = ${t.bookingId}
+            and b2.partner_id = auth.uid() and b2.professional_id = ${t.professionalId}
+        ))`,
+    }),
+  ],
+);
+
+/** Passo do plano de ação. O Profissional marca o que fez em `done_at`. */
+export const goalSteps = pgTable(
+  "goal_steps",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    goalId: uuid("goal_id")
+      .notNull()
+      .references(() => goals.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    position: integer("position").notNull().default(0),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    createdBy: uuid("created_by").references(() => profiles.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("goal_steps_text_size", sql`char_length(${t.text}) between 1 and 500`),
+    pgPolicy("goal_steps_do_dono_do_plano", {
+      for: "all",
+      to: authenticatedRole,
+      using: sql`exists (select 1 from goals g where g.id = ${t.goalId} and g.professional_id = auth.uid())`,
+      withCheck: sql`exists (select 1 from goals g where g.id = ${t.goalId} and g.professional_id = auth.uid())`,
+    }),
+    pgPolicy("goal_steps_parceiro_le_os_do_plano_que_criou", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`exists (select 1 from goals g where g.id = ${t.goalId} and g.created_by = auth.uid())`,
+    }),
+    pgPolicy("goal_steps_parceiro_acrescenta_no_plano_que_criou", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.createdBy} = auth.uid() and ${t.doneAt} is null
+        and exists (select 1 from goals g where g.id = ${t.goalId} and g.created_by = auth.uid())`,
+    }),
+  ],
+);
+
+/**
+ * Chat entre o Parceiro e o Profissional — uma conversa por par, aberta a
+ * partir da primeira mentoria confirmada. Só os dois leem: nem RH, nem
+ * operadora (invariante 10; a conversa é da mentoria, não da empresa).
+ *
+ * Mensagem não se edita nem se apaga. Quem recebe só marca `read_at` — o
+ * privilégio de coluna em `*_chat.sql` deixa `update` só nessa coluna.
+ */
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    partnerId: uuid("partner_id")
+      .notNull()
+      .references(() => partners.id, { onDelete: "cascade" }),
+    professionalId: uuid("professional_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    senderId: uuid("sender_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("chat_messages_body_size", sql`char_length(${t.body}) between 1 and 4000`),
+    check(
+      "chat_messages_sender_is_party",
+      sql`${t.senderId} = ${t.partnerId} or ${t.senderId} = ${t.professionalId}`,
+    ),
+    index("chat_messages_pair_created_idx").on(t.partnerId, t.professionalId, t.createdAt),
+    pgPolicy("chat_messages_os_dois_leem", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`auth.uid() = ${t.partnerId} or auth.uid() = ${t.professionalId}`,
+    }),
+    pgPolicy("chat_messages_envia_com_mentoria_confirmada", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.senderId} = auth.uid() and ${t.readAt} is null
+        and ${mentoriaConfirmada(t.partnerId, t.professionalId)}`,
+    }),
+    pgPolicy("chat_messages_quem_recebe_marca_lida", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`(auth.uid() = ${t.partnerId} or auth.uid() = ${t.professionalId}) and ${t.senderId} <> auth.uid()`,
+      withCheck: sql`(auth.uid() = ${t.partnerId} or auth.uid() = ${t.professionalId}) and ${t.senderId} <> auth.uid()`,
     }),
   ],
 );

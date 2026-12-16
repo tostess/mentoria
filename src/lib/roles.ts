@@ -50,6 +50,8 @@ export function navFor(shell: Shell, t: Terms): NavItem[] {
         { href: "/inicio", label: "Início", icone: "home" },
         { href: "/parceiros", label: t.partners, icone: "handshake" },
         { href: "/agenda", label: "Minha agenda", icone: "calendar" },
+        { href: "/conversas", label: "Conversas", icone: "conversa" },
+        { href: "/planos", label: "Planos de ação", icone: "plano" },
         { href: "/fichas", label: `Minhas ${t.fichas}`, icone: "coins" },
       ];
     case "partner":
@@ -57,6 +59,7 @@ export function navFor(shell: Shell, t: Terms): NavItem[] {
         { href: "/parceiro/inicio", label: "Início", icone: "home" },
         { href: "/parceiro/agenda", label: "Agenda", icone: "calendar" },
         { href: "/parceiro/sessoes", label: cap(t.sessions), icone: "inbox" },
+        { href: "/parceiro/conversas", label: "Conversas", icone: "conversa" },
         { href: "/parceiro/disponibilidade", label: "Disponibilidade", icone: "calendar-clock" },
         { href: "/parceiro/perfil", label: "Meu perfil", icone: "user" },
       ];
