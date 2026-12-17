@@ -19,7 +19,7 @@ const globalForDb = globalThis as unknown as {
 
 function buildDb() {
   let url = requireDatabaseUrl();
-  // TESTE TEMPORÁRIO (branch teste-pipeline-*): Preview no pooler de transação.
+  // TESTE TEMPORÁRIO (branch teste-pipeline-*): Preview no pooler de transação (controle).
   if (
     process.env.VERCEL_ENV === "preview" &&
     (process.env.VERCEL_GIT_COMMIT_REF ?? "").startsWith("teste-pipeline")
