@@ -15,6 +15,9 @@ export type Shell = "professional" | "partner" | "org" | "admin";
  */
 export type NavItem = { href: string; label: string; icone: NomeIcone };
 
+/** Aba da barra do celular, com número opcional (mensagens não lidas). */
+export type Aba = NavItem & { contador?: number };
+
 export const SHELL_BY_ROLE: Record<Role, Shell> = {
   professional: "professional",
   partner: "partner",
@@ -80,6 +83,39 @@ export function navFor(shell: Shell, t: Terms): NavItem[] {
         { href: "/admin/fila", label: "Fila de decisões", icone: "inbox" },
         { href: "/admin/personalizacao", label: "Personalização", icone: "palette" },
       ];
+  }
+}
+
+/**
+ * A barra de abas do celular: as quatro telas que se usa toda semana, ao
+ * alcance do polegar. O resto fica em "Mais", que abre o menu completo.
+ *
+ * Só Profissional e Parceiro: quem usa no celular. RH e operadora trabalham no
+ * computador, e lá a sidebar já está sempre à vista.
+ *
+ * Análise de UX de 17/12/2026: com o menu só atrás do botão de três linhas, a
+ * navegação some no celular (NN/g mediu 44% de uso com menu escondido contra
+ * 89% com navegação à vista).
+ */
+export function abasFor(shell: Shell, t: Terms, naoLidas = 0): Aba[] | null {
+  const conversas = naoLidas > 0 ? { contador: naoLidas } : {};
+  switch (shell) {
+    case "professional":
+      return [
+        { href: "/inicio", label: "Início", icone: "home" },
+        { href: "/parceiros", label: t.partners, icone: "handshake" },
+        { href: "/agenda", label: "Agenda", icone: "calendar" },
+        { href: "/conversas", label: "Conversas", icone: "conversa", ...conversas },
+      ];
+    case "partner":
+      return [
+        { href: "/parceiro/inicio", label: "Início", icone: "home" },
+        { href: "/parceiro/agenda", label: "Agenda", icone: "calendar" },
+        { href: "/parceiro/sessoes", label: cap(t.sessions), icone: "inbox" },
+        { href: "/parceiro/conversas", label: "Conversas", icone: "conversa", ...conversas },
+      ];
+    default:
+      return null;
   }
 }
 

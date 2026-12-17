@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AdicionarAAgenda } from "@/components/agenda/AdicionarAAgenda";
 import { botaoDaSala, quandoAbreASala } from "@/components/agenda/EntrarNaSala";
 import { LinhaDeSessao } from "@/components/agenda/LinhaDeSessao";
 import {
@@ -23,7 +24,7 @@ import {
   movimentosPorSessao,
   type MovimentosDaSessao,
 } from "@/lib/profissional/dados";
-import { countFichas, type Terms } from "@/lib/terms";
+import { cap, countFichas, type Terms } from "@/lib/terms";
 
 export const metadata = { title: "Minha agenda" };
 
@@ -88,9 +89,21 @@ export default async function Page() {
                     visao={visao}
                     direita={botaoDaSala(s, agora)}
                     detalhe={juntar(
-                      s.status === "pending"
-                        ? `Aguardando ${primeiroNome(s)} até ${diaEHora(limiteDeResposta(s, horas), fuso)}.`
-                        : quandoAbreASala(s, agora, fuso),
+                      juntar(
+                        s.status === "pending"
+                          ? `Aguardando ${primeiroNome(s)} até ${diaEHora(limiteDeResposta(s, horas), fuso)}.`
+                          : quandoAbreASala(s, agora, fuso),
+                        s.status === "confirmed" ? (
+                          <AdicionarAAgenda
+                            id={s.id}
+                            titulo={`${cap(t.session)} com ${s.outro.nome}`}
+                            inicio={s.inicio.toISOString()}
+                            fim={s.fim.toISOString()}
+                            caminho="/agenda"
+                            className="mt-1"
+                          />
+                        ) : undefined,
+                      ),
                       ofertaDeCancelamento(s, "professional", agora, politica, t, fuso),
                     )}
                   />

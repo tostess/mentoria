@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdicionarAAgenda } from "@/components/agenda/AdicionarAAgenda";
 import { botaoDaSala, quandoAbreASala } from "@/components/agenda/EntrarNaSala";
 import { LinhaDeSessao } from "@/components/agenda/LinhaDeSessao";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -85,6 +86,16 @@ export default async function Page() {
             <div className="col-span-2 justify-self-start sm:col-span-1 sm:justify-self-end">
               {salaDaProxima ?? <Pill variant="on">Confirmada</Pill>}
             </div>
+            {!salaDaProxima && (
+              <AdicionarAAgenda
+                id={proxima.id}
+                titulo={`${cap(t.session)} com ${proxima.outro.nome}`}
+                inicio={proxima.inicio.toISOString()}
+                fim={proxima.fim.toISOString()}
+                caminho="/agenda"
+                className="col-span-2 border-t border-line pt-3 sm:col-span-3"
+              />
+            )}
           </div>
         ) : (
           <EmptyState

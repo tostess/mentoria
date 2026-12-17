@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { AdicionarAAgenda } from "@/components/agenda/AdicionarAAgenda";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -163,7 +164,7 @@ export function AgendarComParceiro(props: Props) {
                       aria-pressed={ativo}
                       disabled={travado}
                       onClick={() => escolher({ dia, horario: h })}
-                      className={`rounded-[8px] border px-[11px] py-[7px] font-mono text-[12.5px] transition-colors disabled:cursor-not-allowed ${
+                      className={`min-h-[44px] min-w-[68px] rounded-[8px] border px-3 font-mono text-[14px] transition-colors disabled:cursor-not-allowed lg:min-h-0 lg:min-w-0 lg:px-[11px] lg:py-[7px] lg:text-[12.5px] ${
                         ativo
                           ? "border-transparent bg-accent text-on-accent"
                           : "border-line2 bg-surface hover:border-accent hover:text-accent"
@@ -209,9 +210,19 @@ export function AgendarComParceiro(props: Props) {
             />
           </dl>
         )}
+        {escolhido && estado.confirmada && (
+          <AdicionarAAgenda
+            id={`${props.partnerId}-${escolhido.horario.inicio}`}
+            titulo={`${cap(t.sessao)} com ${props.primeiroNome}`}
+            inicio={escolhido.horario.inicio}
+            fim={new Date(new Date(escolhido.horario.inicio).getTime() + props.duracaoMin * 60_000).toISOString()}
+            caminho="/agenda"
+            className="mt-3"
+          />
+        )}
         <Link
           href="/agenda"
-          className="mt-3 flex w-full items-center justify-center rounded-[10px] border border-line2 bg-surface px-[17px] py-[10px] text-[13.5px] font-semibold hover:border-blush hover:bg-blush"
+          className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-[10px] border border-line2 bg-surface px-[17px] py-[10px] text-[13.5px] font-semibold hover:border-blush hover:bg-blush"
         >
           Ver minha agenda
         </Link>
@@ -281,7 +292,7 @@ export function AgendarComParceiro(props: Props) {
           <p className="text-[12.5px] leading-[1.5] text-danger">{bloqueio}</p>
         ) : (
           <Button
-            className="w-full"
+            className="min-h-[48px] w-full lg:min-h-0"
             onClick={() => agendar(escolha)}
             disabled={estado.fase === "enviando"}
           >
@@ -298,7 +309,7 @@ export function AgendarComParceiro(props: Props) {
   return (
     <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[1.5fr_1fr]">
       {grade}
-      <div ref={cartaoRef} className="scroll-mt-4 lg:sticky lg:top-6">
+      <div ref={cartaoRef} className="scroll-mt-[80px] lg:sticky lg:top-6 lg:scroll-mt-4">
         {cartao}
       </div>
     </div>
