@@ -23,6 +23,9 @@ import { prazoRestante, rotuloDoFuso } from "@/lib/formato";
 import { carregarPerfil } from "@/lib/parceiro/dados";
 import { carregarSessoesDoParceiro } from "@/lib/parceiro/sessoes";
 import { cap, countFichas, type Terms } from "@/lib/terms";
+import { ResumoAnterior } from "@/components/resumos/ResumoAnterior";
+import { resumosCompartilhados } from "@/lib/resumos/dados";
+import { resumoAnteriorA, type ResumoLido } from "@/lib/resumos/regras";
 
 export const metadata = { title: "Sessões" };
 
@@ -49,6 +52,11 @@ export default async function Page() {
   const { presentes, compensadas } = await movimentosDoParceiro(sessao.userId);
   const { pedidos, proximas, anteriores } = separarAgenda(sessoes, agora);
   const horas = config.limits.pendingExpiresHours;
+  // O resumo da sessão anterior de quem vem pela frente, quando foi
+  // compartilhado com este Parceiro (a RLS de `session_summaries` decide).
+  const resumos = await resumosCompartilhados([...pedidos, ...proximas].map((s) => s.outro.id));
+  const resumoDe = (s: SessaoNaAgenda) =>
+    blocoDoResumo(resumoAnteriorA(resumos, { professionalId: s.outro.id, inicio: s.inicio }), s, sessao.userId, fuso, t);
   const visao: Visao = { lado: "partner", parceiro: t.partner };
   const politica: PoliticaDoCancelamento = {
     janelaHoras: config.fichaPolicy.cancelWindowHours,
@@ -88,6 +96,7 @@ export default async function Page() {
                       sessao={s}
                       fuso={fuso}
                       agora={agora}
+                      detalhe={resumoDe(s)}
                       direita={
                         <RespostaAoPedido
                           bookingId={s.id}
@@ -122,7 +131,7 @@ export default async function Page() {
                     visao={visao}
                     direita={botaoDaSala(s, agora, config.flags.salaDeTeste)}
                     detalhe={juntar(
-                      quandoAbreASala(s, agora, fuso),
+                      juntar(quandoAbreASala(s, agora, fuso), resumoDe(s)),
                       ofertaDeCancelamento(s, "partner", agora, politica, t, fuso),
                     )}
                   />
@@ -170,6 +179,25 @@ export default async function Page() {
         </div>
       </div>
     </>
+  );
+}
+
+function blocoDoResumo(
+  resumo: ResumoLido | null,
+  s: SessaoNaAgenda,
+  parceiroId: string,
+  fuso: string,
+  t: Terms,
+): ReactNode {
+  if (resumo === null) return undefined;
+  return (
+    <ResumoAnterior
+      resumo={resumo}
+      parceiroId={parceiroId}
+      primeiroNome={primeiroNome(s)}
+      fuso={fuso}
+      termoSessao={t.session}
+    />
   );
 }
 

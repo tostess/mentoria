@@ -128,7 +128,7 @@ vira query, não cron de pré-agregação).
    são **da conta** — empresa ou individual (que é uma `org` de um só). O isolamento é garantido
    por RLS, não por lembrar de filtrar.
 10. **O RH nunca vê conteúdo de sessão.** `org_admin` não tem policy de leitura em `bookings`,
-    `briefings`, `reviews` nem `session_events`. Vê apenas `org_usage`. Sem essa garantia ninguém
+    `briefings`, `reviews`, `session_events` nem `session_summaries`. Vê apenas `org_usage`. Sem essa garantia ninguém
     usa a plataforma com sinceridade — é argumento de venda, não limitação.
 11. **Sala não abre sem briefing** (a partir da fase em que existir).
 12. **Toda ação de admin, moderador ou RH grava `audit_logs`.**
@@ -655,6 +655,20 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 
 ## Decisões tomadas
 
+- **Resumo da sessão anterior** (17/12/2026, pedido do João por voz: "é importante que quem for ser
+  mentorado queira enviar esse resumo ou não para o próximo mentor"). Tabela `session_summaries`, uma
+  por sessão, do Profissional (`session_summaries_do_profissional`): o que ficou combinado e o que ele
+  vai fazer, escrito na tela de fim da sessão ou depois em `/agenda/[id]/resumo` (link em "Anteriores"
+  da Minha agenda). Quem lê é escolha dele, e muda quando quiser: `same_partner` (padrão — o mesmo
+  Parceiro, que estava lá, lê se voltarem a se encontrar), `next_partner` (também o Parceiro da
+  próxima sessão marcada, seja quem for) ou `private` (só ele). O Parceiro vê o resumo da sessão
+  anterior em `/parceiro/sessoes` (pedidos e próximas) e na sala (espera e ao vivo), fechado num
+  `<details>`, sem o nome de quem atendeu antes. "Próximo Parceiro" sai de
+  `sou_parceiro_da_sessao_seguinte` (`SECURITY DEFINER`, só responde sobre `auth.uid()`). Sessão, empresa,
+  Parceiro e data são copiados da sessão pelo trigger `resumo_da_sessao`, que recusa sessão de outro,
+  não confirmada ou que ainda não começou. A RH não lê (invariante 10). O "O que vou fazer" vem
+  preenchido com os planos de ação da sessão. Resumo por IA (F10) fica para depois e pode usar a
+  mesma tabela e a mesma escolha.
 - **Chat e planos de ação** (15/12/2026, pedido do João por voz; tabelas criadas em produção com o sim
   dele, "Criar as tabelas"). Chat entre Parceiro e Profissional em `chat_messages`: só as duas pontas
   leem; escrever exige mentoria `confirmed` ou `done` entre os dois (policy de insert); quem recebe só

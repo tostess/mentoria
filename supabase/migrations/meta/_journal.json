@@ -92,6 +92,13 @@
       "when": 1797378109350,
       "tag": "20261215234149_plano_org_do_profissional",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797528000000,
+      "tag": "20261217172000_resumo_da_sessao",
+      "breakpoints": true
     }
   ]
 }

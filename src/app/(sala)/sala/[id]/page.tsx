@@ -13,6 +13,9 @@ import { FUSO_DA_PLATAFORMA } from "@/lib/ledger/mensal";
 import { cap } from "@/lib/terms";
 import { carregarSala, presenteRecebido } from "@/lib/video/dados";
 import { SALA_DE_TESTE_MIN, primeiroNome, porta, portaDeTeste } from "@/lib/video/sala";
+import { ResumoAnterior } from "@/components/resumos/ResumoAnterior";
+import { resumosCompartilhados } from "@/lib/resumos/dados";
+import { resumoAnteriorA } from "@/lib/resumos/regras";
 
 export const metadata = { title: "Sala" };
 
@@ -68,6 +71,23 @@ export default async function Page({
 
   const agoraNaSala = porta({ status: sala.status, inicio: sala.inicio, fim: sala.fim }, agora);
 
+  // Do lado do Parceiro: o resumo da sessão anterior, se o Profissional
+  // compartilhou com ele (a RLS de `session_summaries` decide).
+  const anterior =
+    papel === "partner"
+      ? resumoAnteriorA(await resumosCompartilhados([outro.id]), { professionalId: outro.id, inicio: sala.inicio })
+      : null;
+  const resumoAnterior =
+    anterior === null ? undefined : (
+      <ResumoAnterior
+        resumo={anterior}
+        parceiroId={sessao.userId}
+        primeiroNome={primeiroNome(outro.nome) || outro.nome}
+        fuso={fuso}
+        termoSessao={t.session}
+      />
+    );
+
   // Sala de teste antecipada (provisória): só com a chave do painel ligada e
   // antes da porta de verdade abrir. A sala é outra; o relógio conta os 30
   // minutos dela e a rota de entrada devolve o fechamento exato.
@@ -78,6 +98,7 @@ export default async function Page({
       <SalaAoVivo
         bookingId={id}
         teste
+        resumoAnterior={resumoAnterior}
         inicioIso={agora.toISOString()}
         fimIso={new Date(fecha.getTime() - 5 * 60_000).toISOString()}
         fechaIso={fecha.toISOString()}
@@ -135,6 +156,7 @@ export default async function Page({
             <ContagemParaAbrir abreIso={abre.toISOString()} agoraIso={agora.toISOString()} />
           </div>
         )}
+        {resumoAnterior}
         {teste.aberta && (
           <div className="mt-4 flex w-full flex-col items-center gap-2 rounded-[12px] border border-line bg-surface p-4">
             <ButtonLink href={`/sala/${id}?teste=1`}>
@@ -169,6 +191,7 @@ export default async function Page({
   return (
     <SalaAoVivo
       bookingId={id}
+      resumoAnterior={resumoAnterior}
       inicioIso={sala.inicio.toISOString()}
       fimIso={sala.fim.toISOString()}
       fechaIso={agoraNaSala.janela.fecha.toISOString()}

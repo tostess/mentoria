@@ -10,6 +10,9 @@ import { ehId } from "@/lib/forms";
 import { cap } from "@/lib/terms";
 import { carregarSala, presenteRecebido } from "@/lib/video/dados";
 import { primeiroNome, porta } from "@/lib/video/sala";
+import { ResumoDaSessaoForm } from "@/components/resumos/ResumoDaSessaoForm";
+import { resumoDaSessao, sugestaoDaSessao } from "@/lib/resumos/dados";
+import { podeResumir } from "@/lib/resumos/regras";
 
 export const metadata = { title: "Fim da sessão" };
 
@@ -85,6 +88,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     saldo = recebido.saldo;
   }
 
+  // O resumo é do Profissional e só cabe depois que a sala fechou: com ela
+  // aberta, a saída pode ter sido sem querer e a volta é o que importa.
+  const resumir =
+    papel === "professional" && !aberta.aberta && podeResumir({ status: sala.status, inicio: sala.inicio }, agora);
+  const resumo = resumir ? await resumoDaSessao(id, sessao.userId) : null;
+  const sugestao = resumir && resumo === null ? await sugestaoDaSessao(id) : "";
+
   return (
     <>
       <SairDoIframe />
@@ -98,7 +108,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           {aberta.aberta
             ? `Ela fica aberta até as ${hora(aberta.janela.fecha, sala.fuso)}, se quiser voltar.`
             : papel === "professional"
-              ? "Obrigado pela conversa. O que ficou dela é seu — ninguém mais vê."
+              ? resumir
+                ? "Obrigado pela conversa."
+                : "Obrigado pela conversa. O que ficou dela é seu — ninguém mais vê."
               : `A presença é conferida pela sala 15 minutos depois do fim. Se ela errar sobre quem compareceu, você corrige em ${cap(t.sessions)}.`}
         </p>
 
@@ -121,6 +133,26 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               )}
             </p>
           </div>
+        )}
+
+        {resumir && (
+          <section className="mt-3 flex w-full flex-col gap-3 rounded-[14px] border border-line bg-surface p-4 text-left">
+            <div>
+              <h2 className="text-[20px] leading-tight">Resumo desta conversa</h2>
+              <p className="mt-1 text-[13px] text-stone">
+                Anote o que ficou combinado para não ter de contar tudo de novo na próxima {t.session}. Você
+                decide quem mais lê, e pode mudar depois na sua agenda.
+              </p>
+            </div>
+            <ResumoDaSessaoForm
+              bookingId={id}
+              nomeDoParceiro={nome}
+              combinado={resumo?.combinado ?? null}
+              proximos={resumo?.proximosPassos ?? null}
+              compartilhamento={resumo?.compartilhamento ?? null}
+              sugestao={sugestao}
+            />
+          </section>
         )}
 
         <div className="mt-3 flex flex-wrap justify-center gap-2">

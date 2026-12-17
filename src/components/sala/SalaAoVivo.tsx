@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTerms } from "@/components/config/TermsProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -34,6 +34,8 @@ type Props = {
    * tela de fim.
    */
   teste?: boolean;
+  /** Do lado do Parceiro: o resumo da sessão anterior, quando o Profissional compartilhou. */
+  resumoAnterior?: ReactNode;
 };
 
 type Video =
@@ -250,6 +252,8 @@ export function SalaAoVivo(props: Props) {
               </div>
             </div>
           </div>
+
+          {props.resumoAnterior}
 
           {teste ? (
             <div className="rounded-[14px] border border-line bg-surface p-4">

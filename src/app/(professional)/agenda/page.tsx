@@ -25,6 +25,9 @@ import {
   type MovimentosDaSessao,
 } from "@/lib/profissional/dados";
 import { cap, countFichas, type Terms } from "@/lib/terms";
+import Link from "next/link";
+import { resumosDoProfissional } from "@/lib/resumos/dados";
+import { podeResumir, quemLe, type ResumoLido } from "@/lib/resumos/regras";
 
 export const metadata = { title: "Minha agenda" };
 
@@ -45,6 +48,7 @@ export default async function Page() {
 
   const agenda = await carregarAgendaDoProfissional(sessao.userId, t.partner);
   const movimentos = await movimentosPorSessao(sessao.userId);
+  const resumos = await resumosDoProfissional(sessao.userId);
   const { pedidos, proximas, anteriores } = separarAgenda(agenda, agora);
   const futuras = [...pedidos, ...proximas].sort((a, b) => a.inicio.getTime() - b.inicio.getTime());
   const horas = config.limits.pendingExpiresHours;
@@ -123,7 +127,10 @@ export default async function Page() {
                     agora={agora}
                     visao={visao}
                     direita={botaoDaSala(s, agora, config.flags.salaDeTeste)}
-                    detalhe={detalheDoHistorico(s, t, movimentos.get(s.id))}
+                    detalhe={juntar(
+                      detalheDoHistorico(s, t, movimentos.get(s.id)),
+                      linkDoResumo(s, resumos.get(s.id), agora, t),
+                    )}
                   />
                 ))}
               </ul>
@@ -139,6 +146,24 @@ export default async function Page() {
         </Note>
       </div>
     </>
+  );
+}
+
+/** "Escrever o resumo" ou, se já existe, quem lê e o caminho para mudar. */
+function linkDoResumo(s: SessaoNaAgenda, resumo: ResumoLido | undefined, agora: Date, t: Terms): ReactNode {
+  if (resumo === undefined && !podeResumir(s, agora)) return undefined;
+  const link = (
+    <Link href={`/agenda/${s.id}/resumo`} className="inline-flex min-h-8 items-center gap-1 font-medium text-accent hover:underline">
+      <Icone nome={resumo ? "pencil" : "plus"} tamanho={13} />
+      {resumo ? "Ver ou mudar o resumo" : "Escrever o resumo"}
+    </Link>
+  );
+  if (resumo === undefined) return link;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2">
+      <span>Resumo salvo: {quemLe(resumo.compartilhamento, primeiroNome(s), t.partner)}.</span>
+      {link}
+    </span>
   );
 }
 

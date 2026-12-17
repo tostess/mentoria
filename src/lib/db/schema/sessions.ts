@@ -177,3 +177,74 @@ export const reviews = pgTable(
     }),
   ],
 );
+
+/**
+ * O resumo de uma sessão, escrito pelo Profissional e **dele**.
+ *
+ * `sharing` diz quem mais lê:
+ * - `private`: só ele;
+ * - `same_partner` (padrão): o Parceiro desta sessão — que estava lá —, para
+ *   retomar de onde pararam quando os dois se encontrarem de novo;
+ * - `next_partner`: também o Parceiro da sessão **seguinte** do Profissional,
+ *   seja quem for (pedido, confirmada ou feita; recusa, cancelamento e
+ *   expiração não contam). Quem decide é o Profissional, e ele muda quando
+ *   quiser.
+ *
+ * Invariante 10: nenhuma policy para `org_admin` — o RH não lê. Nem a
+ * operadora: o resumo é conteúdo de sessão.
+ *
+ * `org_id`, `professional_id`, `partner_id` e `session_start_at` são copiados
+ * da sessão por trigger (`resumo_da_sessao`), que também recusa sessão que não
+ * é de quem escreve ou que ainda não aconteceu. Nenhum deles vem do formulário.
+ */
+export const sessionSummaries = pgTable(
+  "session_summaries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bookingId: uuid("booking_id")
+      .notNull()
+      .unique()
+      .references(() => bookings.id, { onDelete: "cascade" }),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => orgs.id),
+    professionalId: uuid("professional_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
+    partnerId: uuid("partner_id")
+      .notNull()
+      .references(() => partners.id),
+    sessionStartAt: timestamp("session_start_at", { withTimezone: true }).notNull(),
+    /** O que ficou combinado na conversa. */
+    agreed: text("agreed"),
+    /** O que o Profissional vai fazer até a próxima. */
+    nextSteps: text("next_steps"),
+    sharing: text("sharing").notNull().default("same_partner"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check("session_summaries_sharing", sql`${t.sharing} in ('private','same_partner','next_partner')`),
+    check(
+      "session_summaries_tamanho",
+      sql`coalesce(char_length(${t.agreed}), 0) <= 2000 and coalesce(char_length(${t.nextSteps}), 0) <= 2000`,
+    ),
+    check(
+      "session_summaries_nao_vazio",
+      sql`coalesce(btrim(${t.agreed}), '') <> '' or coalesce(btrim(${t.nextSteps}), '') <> ''`,
+    ),
+    index("session_summaries_professional_start_idx").on(t.professionalId, t.sessionStartAt),
+    pgPolicy("session_summaries_do_profissional", {
+      for: "all",
+      to: authenticatedRole,
+      using: sql`${t.professionalId} = auth.uid()`,
+      withCheck: sql`${t.professionalId} = auth.uid()`,
+    }),
+    pgPolicy("session_summaries_parceiro_le_o_compartilhado", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`(${t.sharing} in ('same_partner','next_partner') and ${t.partnerId} = auth.uid())
+        or (${t.sharing} = 'next_partner' and public.sou_parceiro_da_sessao_seguinte(${t.professionalId}, ${t.sessionStartAt}))`,
+    }),
+  ],
+);
