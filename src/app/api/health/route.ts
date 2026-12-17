@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { getDb } from "@/lib/db";
+import { getDb, modoDaConexaoAtual } from "@/lib/db";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabasePublicEnv } from "@/lib/env";
 import { hasDatabaseUrl, hasSecretKey } from "@/lib/env.server";
@@ -7,8 +7,8 @@ import { hasDatabaseUrl, hasSecretKey } from "@/lib/env.server";
 /**
  * Diagnóstico da Etapa 2: o app enxerga o Supabase e o Postgres?
  *
- * Devolve só booleanos e tempo. Fora de desenvolvimento não vaza mensagem de
- * erro — o motivo da falha fica no log do servidor.
+ * Devolve só booleanos, tempo e o modo da conexão. Fora de desenvolvimento não
+ * vaza mensagem de erro — o motivo da falha fica no log do servidor.
  */
 
 export const runtime = "nodejs";
@@ -56,8 +56,18 @@ export async function GET() {
 
   const ok = Object.values(env).every(Boolean) && database.ok && supabase.ok;
 
+  // Só o modo (sessão, transação ou direta), nunca a URL: é o que diz se
+  // requisições simultâneas podem entalar a conexão (ver `lib/db/modo.ts`).
+  const modo = modoDaConexaoAtual();
+
   return Response.json(
-    { ok, env, database, supabase, at: new Date().toISOString() },
+    {
+      ok,
+      env,
+      database: { ...database, modo },
+      supabase,
+      at: new Date().toISOString(),
+    },
     { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } },
   );
 }

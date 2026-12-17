@@ -3,7 +3,7 @@ import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { requireDatabaseUrl } from "@/lib/env.server";
-import { opcoesDaConexao } from "./modo";
+import { modoDaConexao, opcoesDaConexao, type ModoDaConexao } from "./modo";
 import * as schema from "./schema";
 
 type DrizzleDb = ReturnType<typeof buildDb>;
@@ -68,4 +68,13 @@ export function getDb(): DrizzleDb {
 export function getSql() {
   getDb();
   return globalForDb.__mentoriaSql!;
+}
+
+/**
+ * Modo da `DATABASE_URL` deste processo (`transacao`, `sessao` ou `direta`),
+ * sem expor a URL. Aparece no `/api/health` para conferir a produção.
+ */
+export function modoDaConexaoAtual(): ModoDaConexao | null {
+  const url = process.env.DATABASE_URL;
+  return url ? modoDaConexao(url) : null;
 }
