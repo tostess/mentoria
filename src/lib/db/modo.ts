@@ -19,6 +19,7 @@ export type OpcoesDaConexao = {
   max: number;
   idle_timeout: number;
   connect_timeout: number;
+  max_pipeline?: number;
 };
 
 /** Conexões por instância no pooler de sessão, quando a variável não diz. */
@@ -47,7 +48,7 @@ export function opcoesDaConexao(
   const modo = modoDaConexao(url);
   const base = { idle_timeout: 20, connect_timeout: 10 };
 
-  if (modo === "transacao") return { ...base, prepare: false, max: 1 };
+  if (modo === "transacao") return { ...base, prepare: false, max: 1, max_pipeline: 0 };
   if (modo === "direta") return { ...base, prepare: true, max: 10 };
 
   const pedido = Number.parseInt(maxSessao ?? "", 10);
