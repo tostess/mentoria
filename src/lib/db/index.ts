@@ -18,7 +18,14 @@ const globalForDb = globalThis as unknown as {
 };
 
 function buildDb() {
-  const url = requireDatabaseUrl();
+  let url = requireDatabaseUrl();
+  // TESTE TEMPORÁRIO (branch teste-pipeline-*): Preview no pooler de transação.
+  if (
+    process.env.VERCEL_ENV === "preview" &&
+    (process.env.VERCEL_GIT_COMMIT_REF ?? "").startsWith("teste-pipeline")
+  ) {
+    url = url.replace(":5432/", ":6543/");
+  }
 
   /**
    * ATENÇÃO — no pooler de transação (6543), nunca dispare duas consultas
