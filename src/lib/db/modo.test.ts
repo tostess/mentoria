@@ -34,7 +34,16 @@ describe("modoDaConexao", () => {
 
 describe("opcoesDaConexao", () => {
   it("mantém o pooler de transação como estava", () => {
-    expect(opcoesDaConexao(transacao)).toMatchObject({ prepare: false, max: 1 });
+    expect(opcoesDaConexao(transacao)).toMatchObject({
+      prepare: false,
+      max: 1,
+      max_pipeline: 0,
+    });
+  });
+
+  it("não manda consulta em fila fora do pooler de transação", () => {
+    expect(opcoesDaConexao(sessao).max_pipeline).toBeUndefined();
+    expect(opcoesDaConexao(direta).max_pipeline).toBeUndefined();
   });
 
   it("abre poucas conexões no pooler de sessão, com prepared statement", () => {

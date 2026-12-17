@@ -19,6 +19,8 @@ export type OpcoesDaConexao = {
   max: number;
   idle_timeout: number;
   connect_timeout: number;
+  /** Só no pooler de transação; nos outros modos vale o padrão do postgres.js. */
+  max_pipeline?: number;
 };
 
 /** Conexões por instância no pooler de sessão, quando a variável não diz. */
@@ -47,7 +49,12 @@ export function opcoesDaConexao(
   const modo = modoDaConexao(url);
   const base = { idle_timeout: 20, connect_timeout: 10 };
 
-  if (modo === "transacao") return { ...base, prepare: false, max: 1 };
+  // `max_pipeline: 0`: a conexão só recebe a próxima consulta quando a anterior
+  // voltou. A trava antiga aparecia com consultas em fila (pipeline) nesta
+  // conexão única; em 17/12/2026 o Supavisor já não travava assim (20 em
+  // paralelo no Preview), mas a garantia fica.
+  if (modo === "transacao")
+    return { ...base, prepare: false, max: 1, max_pipeline: 0 };
   if (modo === "direta") return { ...base, prepare: true, max: 10 };
 
   const pedido = Number.parseInt(maxSessao ?? "", 10);

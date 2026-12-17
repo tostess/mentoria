@@ -717,8 +717,14 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 - Piloto em 30/11 (era 10/11) com operação manual; o único self-service é o cadastro do avulso,
   aprovado pela operadora.
 - Busca no cliente; sem serviço de busca externo.
-- **Duas conexões Postgres:** `DATABASE_URL` no pooler de transação (6543, `prepare: false`) para o
-  runtime serverless; `DIRECT_URL` na 5432 para DDL — pooler de transação não aceita migração.
+- **Duas conexões Postgres:** `DATABASE_URL` para o runtime serverless; `DIRECT_URL` na 5432 para
+  DDL. Desde 15/12/2026 a produção usa o **pooler de sessão** (5432 em `*.pooler.supabase.com`,
+  `prepare` ligado, até 3 conexões por instância, `DATABASE_POOL_MAX`). Limite medido em
+  17/12/2026: o pooler de sessão aceita só **15 clientes** (`pool_size`); 20 requisições
+  simultâneas deram 18 ok e 2 erros rápidos `EMAXCONNSESSION` (sem trava). O pooler de transação
+  (6543, `prepare: false`, `max: 1`, `max_pipeline: 0`) não tem esse teto e, no Preview em
+  17/12, 20 consultas em paralelo numa conexão usada voltaram — inclusive sem o `max_pipeline`.
+  `/api/health` mostra `database.modo` (`sessao`, `transacao` ou `direta`). Ver `lib/db/modo.ts`.
 - **`drizzle-kit push` não existe no projeto.** Sincroniza sem gerar arquivo e fura a regra de
   migração versionada. Só `db:generate` + `db:migrate`.
 - **No Next 16 `middleware.ts` virou `proxy.ts`.** É lá que a sessão do Supabase é renovada — por
@@ -793,7 +799,9 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 - **A P1 veio antes da Etapa 5.** O motor de agenda é TypeScript puro e não produz tela; o painel do
   admin não depende dele e é o que semeia o dado de que toda tela posterior precisa. Ordem do
   roadmap trocada de propósito, uma vez.
-- **Nunca duas consultas Drizzle em paralelo na conexão de runtime.** O pooler de transação roda
+- **Nunca duas consultas Drizzle em paralelo na conexão de runtime — regra nascida no pooler de
+  transação.** Em 17/12/2026 a trava não se reproduziu mais (nem no pooler de transação), e o
+  pooler de transação ganhou `max_pipeline: 0`; a regra fica por garantia. O pooler de transação roda
   com `max: 1`, e um `Promise.all` de duas consultas Drizzle sobre uma conexão **já usada** entala a
   conexão para sempre — não é lentidão, é `state = active` em `pg_stat_activity` esperando o cliente
   para sempre. E como a conexão vive no `globalThis`, o processo inteiro para junto: toda requisição
@@ -1361,7 +1369,15 @@ erro de console: a Aurora foi para azul com fundo ajustado, a casca da Mariana m
 "Voltar à marca da plataforma" mais o verde a devolveram ao `{"accent":"#2E6B52"}` de antes (duas
 linhas de `editar_marca` ficam na auditoria do `mentoria-dev`).
 
-**Achado na verificação da F4b, anterior a ela e ainda sem correção:** requisições
+**Resolvido.** Em 15/12/2026 (`772bbdd`) a produção passou ao pooler de sessão (5432); os logs do
+Supavisor de 16–17/12 mostram toda conexão `postgres.js` em `mode: session`. Em 17/12/2026: 20
+requisições simultâneas à produção (`pg_net`, `/api/health`) — nenhuma travou, 18 ok e 2 com
+`EMAXCONNSESSION` (teto de 15 clientes do pooler de sessão). No Preview forçado ao pooler de
+transação (branches `teste-pipeline-*`, só de teste; podem ser apagadas), 6 e 20 consultas Drizzle em paralelo numa conexão
+já usada voltaram em menos de 0,2 s, com e sem `max_pipeline: 0` — a trava de outubro não se
+reproduz mais no Supavisor. O texto abaixo fica como registro do achado.
+
+**Achado na verificação da F4b, anterior a ela:** requisições
 **simultâneas** entalam a conexão Drizzle de `max: 1` do mesmo jeito que o `Promise.all` — o
 `Promise.all` é só o caso de dentro de uma requisição. Reproduzido no `next dev` limpo: 12
 requisições de páginas da operadora em paralelo, 2 respondem e 10 ficam paradas até o limite de
