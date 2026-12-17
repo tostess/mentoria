@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { segundos } from "./daily";
-import { porta, primeiroNome, propriedadesDaSala, propriedadesDoToken } from "./sala";
+import {
+  nomeDaSalaDeTeste,
+  porta,
+  portaDeTeste,
+  primeiroNome,
+  propriedadesDaSala,
+  propriedadesDaSalaDeTeste,
+  propriedadesDoToken,
+  propriedadesDoTokenDeTeste,
+  salaDeTesteServe,
+} from "./sala";
 
 const INICIO = new Date("2026-09-29T12:00:00Z");
 const FIM = new Date("2026-09-29T12:30:00Z");
@@ -79,5 +89,67 @@ describe("primeiroNome", () => {
   it("corta no primeiro espaço", () => {
     expect(primeiroNome("Mariana Costa")).toBe("Mariana");
     expect(primeiroNome("Ana")).toBe("Ana");
+  });
+});
+
+describe("sala de teste", () => {
+  it("é outra sala, nunca a da sessão — o fechamento não a enxerga", () => {
+    const id = "6f1c2a9e-1b2c-4d5e-8f90-123456789abc";
+    expect(nomeDaSalaDeTeste(id)).toBe(`teste-${id}`);
+    expect(nomeDaSalaDeTeste(id)).not.toBe(id);
+    expect(nomeDaSalaDeTeste(id)).toMatch(/^[A-Za-z0-9_-]{1,128}$/);
+  });
+
+  it("só abre com a chave ligada, sessão confirmada e antes da porta de verdade", () => {
+    expect(portaDeTeste(confirmada, em(-60 * 24), true)).toEqual({ aberta: true });
+    expect(portaDeTeste(confirmada, em(-60 * 24), false)).toEqual({ aberta: false, motivo: "desligada" });
+    expect(portaDeTeste({ ...confirmada, status: "pending" }, em(-60), true)).toEqual({
+      aberta: false,
+      motivo: "nao-confirmada",
+    });
+    expect(portaDeTeste(confirmada, em(-10), true)).toEqual({ aberta: false, motivo: "ja-abriu" });
+    expect(portaDeTeste(confirmada, em(40), true)).toEqual({ aberta: false, motivo: "encerrada" });
+  });
+
+  it("dura 30 minutos a partir de agora, sem nbf, e expulsa sozinha", () => {
+    const agora = em(-120);
+    expect(propriedadesDaSalaDeTeste(agora)).toEqual({
+      exp: segundos(em(-90)),
+      eject_at_room_exp: true,
+      max_participants: 2,
+      enable_prejoin_ui: true,
+      lang: "pt-BR",
+      geo: "sa-east-1",
+    });
+  });
+
+  it("a que existe serve se fecha daqui a mais de cinco minutos", () => {
+    const agora = em(0);
+    expect(salaDeTesteServe(segundos(em(6)), agora)).toBe(true);
+    expect(salaDeTesteServe(segundos(em(5)), agora)).toBe(false);
+    expect(salaDeTesteServe(segundos(em(-1)), agora)).toBe(false);
+    expect(salaDeTesteServe(undefined, agora)).toBe(false);
+  });
+
+  it("o token aponta para a sala de teste e vence com ela", () => {
+    const agora = em(-120);
+    const exp = segundos(em(-90));
+    const token = propriedadesDoTokenDeTeste(
+      "abc",
+      agora,
+      exp,
+      { userId: "u1", nome: "Ana Souza", ehParceiro: true },
+      "https://x/sala/abc/fim",
+    );
+    expect(token).toEqual({
+      room_name: "teste-abc",
+      user_id: "u1",
+      user_name: "Ana",
+      is_owner: true,
+      nbf: segundos(em(-121)),
+      exp,
+      lang: "pt-BR",
+      redirect_on_meeting_exit: "https://x/sala/abc/fim",
+    });
   });
 });

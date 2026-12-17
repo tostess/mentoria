@@ -40,6 +40,13 @@ export type Limits = {
 export type Flags = {
   /** Em aberto: Parceiro ganha ficha por hora doada? */
   partnerEarnsFichas: boolean;
+  /**
+   * Sala de teste antecipada (17/12/2026, provisória): com a chave ligada no
+   * painel, Profissional e Parceiro podem abrir agora a chamada de uma sessão
+   * confirmada que ainda não começou, numa sala separada de 30 minutos. Não
+   * conta presença nem mexe em ficha. Desligada por padrão.
+   */
+  salaDeTeste: boolean;
 };
 
 /**
@@ -112,7 +119,7 @@ export const DEFAULT_LIMITS: Limits = {
   sessionGraceMinutes: 15,
 };
 
-export const DEFAULT_FLAGS: Flags = { partnerEarnsFichas: false };
+export const DEFAULT_FLAGS: Flags = { partnerEarnsFichas: false, salaDeTeste: false };
 
 export const DEFAULT_LEGAL: Legal = { termsUrl: null, privacyUrl: null, versao: null };
 
@@ -205,7 +212,10 @@ function parseLimits(value: unknown): Limits {
 
 function parseFlags(value: unknown): Flags {
   const v = asRecord(value);
-  return { partnerEarnsFichas: bool(v.partner_earns_fichas, DEFAULT_FLAGS.partnerEarnsFichas) };
+  return {
+    partnerEarnsFichas: bool(v.partner_earns_fichas, DEFAULT_FLAGS.partnerEarnsFichas),
+    salaDeTeste: bool(v.sala_de_teste, DEFAULT_FLAGS.salaDeTeste),
+  };
 }
 
 function parseLegal(value: unknown): Legal {

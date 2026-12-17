@@ -61,6 +61,7 @@ import { ROTULO_DA_COR, logotipoValido, problemasDeLeitura } from "@/lib/marca/r
 import { CORES_DA_MARCA, DEFAULT_THEME, normalizeHex, resolveTheme, type AjustesDeCor } from "@/lib/theme";
 import { rotuloDoCampo } from "./atividade";
 import { ehColaboradorDaEmpresa } from "./consultas";
+import { definirSalaDeTeste } from "./sala-de-teste";
 
 /**
  * As ações do painel da operadora.
@@ -587,4 +588,14 @@ export async function recusarCadastroAcao(
     refresh();
     return sucesso(`Pedido de ${nome} recusado.`);
   });
+}
+
+/**
+ * Liga ou desliga a sala de teste antecipada (provisória, 17/12/2026). Só
+ * `admin`. Form simples, sem estado de formulário: o painel relê a chave.
+ */
+export async function alternarSalaDeTesteAcao(form: FormData): Promise<void> {
+  const ator = await exigeOperadora();
+  await definirSalaDeTeste(form.get("ligar") === "1", ator);
+  refresh();
 }

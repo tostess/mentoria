@@ -28,6 +28,12 @@ type Props = {
   terminaAs: string;
   outro: { nome: string; primeiroNome: string; foto: string | null; linha: string | null };
   presente: PresenteNaSala;
+  /**
+   * Sala de teste antecipada (provisória): outra sala, antes do horário. Sem
+   * presente e sem carteira, e a saída volta para a porta da sessão, não para a
+   * tela de fim.
+   */
+  teste?: boolean;
 };
 
 type Video =
@@ -46,12 +52,19 @@ type Video =
  */
 export function SalaAoVivo(props: Props) {
   const { bookingId, outro } = props;
+  const teste = props.teste === true;
+  const saida = teste ? `/sala/${bookingId}` : `/sala/${bookingId}/fim`;
   const router = useRouter();
   const t = useTerms();
 
-  const inicio = Date.parse(props.inicioIso);
-  const fim = Date.parse(props.fimIso);
-  const fecha = Date.parse(props.fechaIso);
+  // Na sala de teste, os marcos chegam certos com o token: a sala pode ter sido
+  // aberta pelo outro lado minutos antes, e é a hora dela que vale.
+  const [marcos, setMarcos] = useState(() => ({
+    inicio: Date.parse(props.inicioIso),
+    fim: Date.parse(props.fimIso),
+    fecha: Date.parse(props.fechaIso),
+  }));
+  const { inicio, fim, fecha } = marcos;
 
   // Começa no relógio do servidor, igual nos dois lados da hidratação; o tique
   // soma o deslocamento entre ele e o do aparelho.
@@ -64,17 +77,28 @@ export function SalaAoVivo(props: Props) {
 
   const estado = relogio(agora, inicio, fim, fecha);
   useEffect(() => {
-    if (estado.fase === "fechada") router.replace(`/sala/${bookingId}/fim`);
-  }, [estado.fase, router, bookingId]);
+    if (estado.fase === "fechada") router.replace(saida);
+  }, [estado.fase, router, saida]);
 
   const [video, setVideo] = useState<Video>({ fase: "abrindo" });
   const pedido = useRef(false);
 
   async function entrar() {
     try {
-      const resposta = await fetch(`/api/sessoes/${bookingId}/entrar`, { method: "POST" });
-      const corpo = (await resposta.json().catch(() => ({}))) as { url?: string; erro?: string };
+      const resposta = await fetch(`/api/sessoes/${bookingId}/entrar${teste ? "?teste=1" : ""}`, {
+        method: "POST",
+      });
+      const corpo = (await resposta.json().catch(() => ({}))) as {
+        url?: string;
+        erro?: string;
+        abre?: string;
+        fecha?: string;
+      };
       if (resposta.ok && typeof corpo.url === "string") {
+        if (teste && typeof corpo.abre === "string" && typeof corpo.fecha === "string") {
+          const fechaDoTeste = Date.parse(corpo.fecha);
+          setMarcos({ inicio: Date.parse(corpo.abre), fim: fechaDoTeste - 5 * 60_000, fecha: fechaDoTeste });
+        }
         setVideo({ fase: "pronto", url: corpo.url });
         return;
       }
@@ -104,7 +128,7 @@ export function SalaAoVivo(props: Props) {
   const [aviso, setAviso] = useState(false);
 
   useEffect(() => {
-    if (props.presente.papel !== "professional" || recebido) return;
+    if (teste || props.presente.papel !== "professional" || recebido) return;
     const id = setInterval(async () => {
       try {
         const r = await fetch(`/api/sessoes/${bookingId}/presente`, { cache: "no-store" });
@@ -120,7 +144,7 @@ export function SalaAoVivo(props: Props) {
       }
     }, 15_000);
     return () => clearInterval(id);
-  }, [props.presente.papel, recebido, bookingId]);
+  }, [teste, props.presente.papel, recebido, bookingId]);
 
   useEffect(() => {
     if (!aviso) return;
@@ -132,7 +156,7 @@ export function SalaAoVivo(props: Props) {
     <div className="grid h-[100dvh] min-h-[560px] grid-rows-[auto_1fr] bg-mist">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-3 lg:px-5">
         <Link
-          href={`/sala/${bookingId}/fim`}
+          href={saida}
           className="inline-flex items-center gap-1.5 text-[13px] text-stone hover:text-accent"
         >
           <Icone nome="chevron-left" tamanho={14} />
@@ -143,6 +167,11 @@ export function SalaAoVivo(props: Props) {
           <Avatar name={outro.nome} photoUrl={outro.foto} size="sm" />
           <div className="min-w-0">
             <div className="truncate font-semibold leading-tight">
+              {teste && (
+                <span className="mr-2 rounded-full bg-gold-soft px-2 py-0.5 align-middle font-mono text-[10px] uppercase tracking-[0.12em] text-gold-text">
+                  Teste
+                </span>
+              )}
               {cap(t.session)} com {outro.nome}
             </div>
             <div className="hidden font-mono text-[11px] text-stone sm:block">{props.intervalo}</div>
@@ -222,7 +251,16 @@ export function SalaAoVivo(props: Props) {
             </div>
           </div>
 
-          {props.presente.papel === "partner" ? (
+          {teste ? (
+            <div className="rounded-[14px] border border-line bg-surface p-4">
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-stone">Modo de teste</div>
+              <p className="mt-2.5 text-[13px] leading-[1.5] text-stone">
+                Esta é uma sala separada, aberta antes do horário só para testar a chamada. Ela fecha
+                sozinha em 30 minutos. Não conta presença nem mexe em {t.fichas}, e a {t.session} continua
+                marcada no horário de sempre.
+              </p>
+            </div>
+          ) : props.presente.papel === "partner" ? (
             <PainelDoPresente
               bookingId={bookingId}
               primeiroNome={outro.primeiroNome}

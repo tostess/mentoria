@@ -124,7 +124,7 @@ export default async function Page() {
                     fuso={fuso}
                     agora={agora}
                     visao={{ lado: "partner", parceiro: t.partner }}
-                    direita={botaoDaSala(s, agora)}
+                    direita={botaoDaSala(s, agora, config.flags.salaDeTeste)}
                     detalhe={juntar(
                       quandoAbreASala(s, agora, fuso),
                       <AdicionarAAgenda

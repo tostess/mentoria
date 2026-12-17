@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Icone } from "@/components/ui/Icone";
 import { ContagemParaAbrir } from "@/components/sala/ContagemParaAbrir";
 import { Portao } from "@/components/sala/Portao";
 import { SalaAoVivo, type PresenteNaSala } from "@/components/sala/SalaAoVivo";
@@ -11,7 +12,7 @@ import { ehId } from "@/lib/forms";
 import { FUSO_DA_PLATAFORMA } from "@/lib/ledger/mensal";
 import { cap } from "@/lib/terms";
 import { carregarSala, presenteRecebido } from "@/lib/video/dados";
-import { primeiroNome, porta } from "@/lib/video/sala";
+import { SALA_DE_TESTE_MIN, primeiroNome, porta, portaDeTeste } from "@/lib/video/sala";
 
 export const metadata = { title: "Sala" };
 
@@ -29,7 +30,13 @@ const ENCERRADAS = new Set(["done", "no_show_professional", "no_show_partner"]);
  * daqui: é pedido pelo cliente ao montar, porque o Prebuilt o consome na
  * primeira leitura e um token no HTML voltaria inútil a cada recarga.
  */
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const sessao = await requireRole("professional", "partner");
   const papel = sessao.role === "partner" ? "partner" : "professional";
   const voltar = papel === "partner" ? "/parceiro/sessoes" : "/agenda";
@@ -60,6 +67,39 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (ENCERRADAS.has(sala.status)) redirect(`/sala/${id}/fim`);
 
   const agoraNaSala = porta({ status: sala.status, inicio: sala.inicio, fim: sala.fim }, agora);
+
+  // Sala de teste antecipada (provisória): só com a chave do painel ligada e
+  // antes da porta de verdade abrir. A sala é outra; o relógio conta os 30
+  // minutos dela e a rota de entrada devolve o fechamento exato.
+  const teste = portaDeTeste({ status: sala.status, inicio: sala.inicio, fim: sala.fim }, agora, config.flags.salaDeTeste);
+  if (teste.aberta && (await searchParams).teste === "1") {
+    const fecha = new Date(agora.getTime() + SALA_DE_TESTE_MIN * 60_000);
+    return (
+      <SalaAoVivo
+        bookingId={id}
+        teste
+        inicioIso={agora.toISOString()}
+        fimIso={new Date(fecha.getTime() - 5 * 60_000).toISOString()}
+        fechaIso={fecha.toISOString()}
+        agoraIso={agora.toISOString()}
+        intervalo={`Teste antes da ${t.session} de ${intervalo(sala.inicio, sala.fim, fuso)}`}
+        comecaAs={hora(agora, fuso)}
+        terminaAs={hora(fecha, fuso)}
+        outro={{
+          nome: outro.nome,
+          primeiroNome: primeiroNome(outro.nome) || outro.nome,
+          foto: outro.foto,
+          linha: outro.linha,
+        }}
+        presente={
+          papel === "partner"
+            ? { papel, cota: 0, usados: 0, dado: false, mes: "" }
+            : { papel, recebido: false, saldo: null, tetoVisual: config.fichaPolicy.maxBalance }
+        }
+      />
+    );
+  }
+
   if (!agoraNaSala.aberta) {
     if (agoraNaSala.motivo === "encerrada") redirect(`/sala/${id}/fim`);
 
@@ -93,6 +133,18 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {abre.getTime() - agora.getTime() < CONTAGEM_A_PARTIR_DE && (
           <div className="mt-3">
             <ContagemParaAbrir abreIso={abre.toISOString()} agoraIso={agora.toISOString()} />
+          </div>
+        )}
+        {teste.aberta && (
+          <div className="mt-4 flex w-full flex-col items-center gap-2 rounded-[12px] border border-line bg-surface p-4">
+            <ButtonLink href={`/sala/${id}?teste=1`}>
+              <Icone nome="video" tamanho={15} />
+              Iniciar consulta agora
+            </ButtonLink>
+            <p className="text-[12.5px] text-stone">
+              Modo de teste: abre uma sala separada, de {SALA_DE_TESTE_MIN} minutos. Não conta presença nem
+              mexe em {t.fichas}. A {t.session} continua no horário marcado.
+            </p>
           </div>
         )}
       </Portao>

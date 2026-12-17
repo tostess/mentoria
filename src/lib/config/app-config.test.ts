@@ -56,6 +56,12 @@ describe("parseAppConfig", () => {
     expect(config.flags).toEqual(DEFAULT_APP_CONFIG.flags);
   });
 
+  it("a sala de teste nasce desligada e só liga com booleano de verdade", () => {
+    expect(parseAppConfig([]).flags.salaDeTeste).toBe(false);
+    expect(parseAppConfig([{ key: "flags", value: { sala_de_teste: true } }]).flags.salaDeTeste).toBe(true);
+    expect(parseAppConfig([{ key: "flags", value: { sala_de_teste: "sim" } }]).flags.salaDeTeste).toBe(false);
+  });
+
   it("aceita valor mudado e ignora chave desconhecida", () => {
     const config = parseAppConfig([
       { key: "ficha_policy", value: { max_balance: 10, chave_do_futuro: "?" } },

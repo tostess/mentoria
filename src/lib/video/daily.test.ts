@@ -64,6 +64,13 @@ function dailyFalso(opcoes: { atrasoMs?: number; statusCriacao?: number } = {}) 
         : responder(404, { error: "not-found", info: `room ${leitura[1]} not found` });
     }
 
+    if (metodo === "DELETE" && leitura) {
+      const chave = decodeURIComponent(leitura[1]);
+      if (!salas.has(chave)) return responder(404, { error: "not-found", info: `room ${leitura[1]} not found` });
+      salas.delete(chave);
+      return responder(200, { deleted: true, name: chave });
+    }
+
     if (metodo === "GET" && caminho === "/meetings") return responder(200, { total_count: 0, data: [] });
 
     return responder(500, { error: "server-error" });
@@ -148,6 +155,23 @@ describe("garantirSala", () => {
 
     expect(cabecalho).toBe("Bearer segredo");
     expect(JSON.parse(corpo)).toEqual({ name: "x", privacy: "private", properties: { exp: 10 } });
+  });
+});
+
+describe("apagarSala", () => {
+  it("apaga a sala e deixa criar outra com o mesmo nome", async () => {
+    const daily = dailyFalso();
+    const cliente = clienteDaily({ apiKey: "k", fetch: daily.f });
+    const n = nome();
+    await cliente.garantirSala(n);
+    await cliente.apagarSala(n);
+    expect(daily.salas.has(n)).toBe(false);
+    expect((await cliente.garantirSala(n)).criada).toBe(true);
+  });
+
+  it("sala que não existe já está apagada", async () => {
+    const daily = dailyFalso();
+    await expect(clienteDaily({ apiKey: "k", fetch: daily.f }).apagarSala(nome())).resolves.toBeUndefined();
   });
 });
 

@@ -16,7 +16,9 @@ import {
 } from "@/lib/admin/consultas";
 import { requireRole } from "@/lib/auth/session";
 import { contarPendentes } from "@/lib/cadastro/consultas";
-import { loadTerms } from "@/lib/config/load";
+import { loadAppConfig } from "@/lib/config/load";
+import { alternarSalaDeTesteAcao } from "@/lib/admin/acoes";
+import { Button } from "@/components/ui/Button";
 import { cap } from "@/lib/terms";
 
 export const metadata: Metadata = { title: "Painel" };
@@ -31,7 +33,9 @@ export const metadata: Metadata = { title: "Painel" };
  */
 export default async function Page() {
   const sessao = await requireRole("admin", "moderator");
-  const t = await loadTerms();
+  const config = await loadAppConfig();
+  const t = config.terms;
+  const salaDeTeste = config.flags.salaDeTeste;
 
   // Sequencial, e não `Promise.all`: a conexão de runtime é o pooler de
   // transação com `max: 1`, e duas consultas Drizzle concorrentes numa conexão
@@ -183,6 +187,25 @@ export default async function Page() {
           </Card>
 
           <div className="flex flex-col gap-[18px]">
+            {ehOperadora && (
+              <Card
+                title="Teste antecipado da sala"
+                icone="video"
+                action={<Pill variant={salaDeTeste ? "on" : "off"}>{salaDeTeste ? "Ligado" : "Desligado"}</Pill>}
+              >
+                <p className="text-[13px] leading-[1.5] text-stone">
+                  Ligado, {t.professional} e {t.partner} veem “Iniciar consulta agora” em toda {t.session}{" "}
+                  confirmada que ainda não começou. Abre uma sala separada, de 30 minutos, que não conta
+                  presença nem mexe em {t.fichas}. Provisório, para testar a chamada.
+                </p>
+                <form action={alternarSalaDeTesteAcao} className="mt-3">
+                  <input type="hidden" name="ligar" value={salaDeTeste ? "0" : "1"} />
+                  <Button type="submit" size="sm" variant={salaDeTeste ? "ghost" : "primary"}>
+                    {salaDeTeste ? "Desligar" : "Ligar"}
+                  </Button>
+                </form>
+              </Card>
+            )}
             <Card title="Onde o dinheiro está" icone="wallet">
               <dl className="flex flex-col gap-3">
                 <Linha

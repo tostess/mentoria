@@ -245,7 +245,18 @@ export function clienteDaily(opcoes: OpcoesCliente) {
     return lerReunioes(await json<unknown>(await pedir("GET", `/meetings?room=${encodeURIComponent(nome)}`)));
   }
 
-  return { garantirSala, lerSala, emitirToken, reunioes };
+  /**
+   * Apaga a sala `nome`; a que não existe já está apagada. Só a sala de teste
+   * vencida usa isto — a da sessão nunca é apagada, é dela que o fechamento lê
+   * a presença.
+   */
+  async function apagarSala(nome: string): Promise<void> {
+    const resposta = await pedir("DELETE", `/rooms/${encodeURIComponent(nome)}`);
+    if (resposta.status === 404) return;
+    if (!resposta.ok) throw await lerErro(resposta);
+  }
+
+  return { garantirSala, lerSala, apagarSala, emitirToken, reunioes };
 }
 
 export type ClienteDaily = ReturnType<typeof clienteDaily>;

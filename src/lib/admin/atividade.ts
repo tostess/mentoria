@@ -341,6 +341,15 @@ export const ACOES = {
     tom: () => "neutral",
     predicado: (ev) => [fraco("saiu da conta de "), forte(nomeDoAlvo(ev)), fraco(" e voltou ao admin")],
   },
+  alterar_sala_de_teste: {
+    icone: () => "video",
+    tom: () => "neutral",
+    predicado: (ev) => [
+      fraco(campo(ev.depois, "ligada") === true ? "ligou" : "desligou"),
+      fraco(" o "),
+      forte("teste antecipado da sala"),
+    ],
+  },
 } as const satisfies Record<string, Definicao>;
 
 export type AcaoAuditada = keyof typeof ACOES;
@@ -403,6 +412,7 @@ export function rotuloDaAcao(acao: AcaoAuditada, t: Terms): string {
     corrigir_presenca: "Correção de presença",
     agir_como: "Agir como",
     deixar_de_agir_como: "Voltar ao admin",
+    alterar_sala_de_teste: "Sala de teste",
   };
   return cap(ROTULOS[acao]);
 }

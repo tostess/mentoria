@@ -120,7 +120,7 @@ export default async function Page() {
                     fuso={fuso}
                     agora={agora}
                     visao={visao}
-                    direita={botaoDaSala(s, agora)}
+                    direita={botaoDaSala(s, agora, config.flags.salaDeTeste)}
                     detalhe={juntar(
                       quandoAbreASala(s, agora, fuso),
                       ofertaDeCancelamento(s, "partner", agora, politica, t, fuso),
@@ -141,7 +141,7 @@ export default async function Page() {
                     fuso={fuso}
                     agora={agora}
                     visao={visao}
-                    direita={botaoDaSala(s, agora)}
+                    direita={botaoDaSala(s, agora, config.flags.salaDeTeste)}
                     detalhe={detalheDoHistorico(s, t, presentes.has(s.id), compensadas.has(s.id))}
                   />
                 ))}

@@ -40,7 +40,7 @@ export default async function Page() {
   const agenda = await carregarAgendaDoProfissional(sessao.userId, t.partner);
   const { pedidos, proximas } = separarAgenda(agenda, agora);
   const proxima = proximas[0] ?? null;
-  const salaDaProxima = proxima ? botaoDaSala(proxima, agora) : undefined;
+  const salaDaProxima = proxima ? botaoDaSala(proxima, agora, config.flags.salaDeTeste) : undefined;
   const abreDaProxima = proxima ? quandoAbreASala(proxima, agora, fuso) : undefined;
   const saldo = carteira?.saldo ?? 0;
   const horas = config.limits.pendingExpiresHours;

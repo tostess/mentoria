@@ -554,6 +554,17 @@ sem cron. Token emitido **a cada entrada** (recarregar a página pede outro — 
 sala. A sessão não se estende. O fechamento lê `GET /meetings?room=` e grava `session_events`.
 Gravação desligada por padrão. Medições em `docs/spike-video.md`.
 
+**Sala de teste antecipada (provisória, 17/12/2026, pedido seu para testar antes da reunião de 19/12).**
+Chave `app_config.flags.sala_de_teste`, ligada e desligada em `/admin/painel` (só `admin`, auditada
+como `alterar_sala_de_teste`), desligada por padrão. Ligada, toda sessão **confirmada** que ainda não
+abriu mostra "Iniciar consulta agora" na porta da sala e "Iniciar agora (teste)" na agenda/início
+dos dois lados. Abre **outra** sala no Daily, `teste-{booking_id}`, sem `nbf`, com `exp` = 30 min a
+partir de quem abriu primeiro e `eject_at_room_exp`; vencida (ou com menos de 5 min), é apagada e
+recriada. Não grava nada no banco (nem `room_name`) e o `close-sessions` só lê a sala `booking_id`:
+o teste não conta presença nem mexe em ficha; a sessão segue no horário marcado. Gasta minutos do
+Daily. Regras puras em `lib/video/sala.ts` (bloco "Sala de teste"), entrada em `entrarNoTeste`.
+Para remover: apagar o bloco, `entrarNoTeste`, o `?teste=1` e o cartão do painel.
+
 ### LGPD
 
 Controladora é a empresa da operadora. Termos e política de privacidade são fornecidos por ela e

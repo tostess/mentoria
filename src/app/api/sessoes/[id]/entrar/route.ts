@@ -1,12 +1,15 @@
 import { getSession } from "@/lib/auth/session";
 import { ErroDaily } from "@/lib/video/daily";
-import { EntradaRecusada, entrarNaSessao } from "@/lib/video/entrada";
+import { EntradaRecusada, entrarNaSessao, entrarNoTeste } from "@/lib/video/entrada";
 
 /**
  * `POST /api/sessoes/:id/entrar` — devolve o endereço da sala com um token novo.
  *
  * Só o Profissional dono e o Parceiro da sessão, lidos do JWT (invariante 19).
  * Um token por chamada, nunca guardado: a tela pede outro a cada vez que monta.
+ *
+ * `?teste=1` pede a sala de teste antecipada (provisória): outra sala, antes do
+ * horário, só com a chave ligada no painel — `entrarNoTeste` confere tudo.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,12 +35,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // A origem vem da própria requisição, nunca fixa: Preview, Production e a
     // máquina de desenvolvimento têm endereços diferentes, e o token só serve à
     // pessoa que o pediu — um `Host` forjado só desviaria a saída dela mesma.
-    const entrada = await entrarNaSessao({
-      bookingId: id,
-      userId: sessao.userId,
-      agora: new Date(),
-      origem: new URL(request.url).origin,
-    });
+    const url = new URL(request.url);
+    const pedido = { bookingId: id, userId: sessao.userId, agora: new Date(), origem: url.origin };
+    const entrada =
+      url.searchParams.get("teste") === "1" ? await entrarNoTeste(pedido) : await entrarNaSessao(pedido);
     return Response.json(
       {
         ok: true,

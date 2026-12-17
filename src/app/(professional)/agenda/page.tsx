@@ -87,7 +87,7 @@ export default async function Page() {
                     fuso={fuso}
                     agora={agora}
                     visao={visao}
-                    direita={botaoDaSala(s, agora)}
+                    direita={botaoDaSala(s, agora, config.flags.salaDeTeste)}
                     detalhe={juntar(
                       juntar(
                         s.status === "pending"
@@ -122,7 +122,7 @@ export default async function Page() {
                     fuso={fuso}
                     agora={agora}
                     visao={visao}
-                    direita={botaoDaSala(s, agora)}
+                    direita={botaoDaSala(s, agora, config.flags.salaDeTeste)}
                     detalhe={detalheDoHistorico(s, t, movimentos.get(s.id))}
                   />
                 ))}

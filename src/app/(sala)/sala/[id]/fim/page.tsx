@@ -52,6 +52,29 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     quando: intervalo(sala.inicio, sala.fim, sala.fuso),
   };
 
+  // Antes da porta abrir, só se chega aqui saindo da sala de teste antecipada
+  // (o Prebuilt manda para esta tela). A sessão não aconteceu: nada de
+  // "encerrada" — a volta é para a porta, que oferece o teste de novo.
+  if (!aberta.aberta && aberta.motivo === "cedo") {
+    return (
+      <>
+        <SairDoIframe />
+        <Portao quem={quem} icone="log-out" titulo="Você saiu da sala de teste">
+          <p className="text-[14px] text-stone">
+            A {t.session} continua marcada para {intervalo(sala.inicio, sala.fim, sala.fuso)}. Nada mudou na
+            presença nem nas {t.fichas}.
+          </p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <ButtonLink href={`/sala/${id}`}>Voltar para a sala</ButtonLink>
+            <ButtonLink href={inicio} variant="ghost">
+              Ir para o início
+            </ButtonLink>
+          </div>
+        </Portao>
+      </>
+    );
+  }
+
   let presente: boolean;
   let saldo: number | null = null;
   if (papel === "partner") {
