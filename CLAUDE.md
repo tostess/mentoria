@@ -1373,7 +1373,7 @@ linhas de `editar_marca` ficam na auditoria do `mentoria-dev`).
 Supavisor de 16–17/12 mostram toda conexão `postgres.js` em `mode: session`. Em 17/12/2026: 20
 requisições simultâneas à produção (`pg_net`, `/api/health`) — nenhuma travou, 18 ok e 2 com
 `EMAXCONNSESSION` (teto de 15 clientes do pooler de sessão). No Preview forçado ao pooler de
-transação (branches `teste-pipeline-*`, apagadas), 6 e 20 consultas Drizzle em paralelo numa conexão
+transação (branches `teste-pipeline-*`, só de teste; podem ser apagadas), 6 e 20 consultas Drizzle em paralelo numa conexão
 já usada voltaram em menos de 0,2 s, com e sem `max_pipeline: 0` — a trava de outubro não se
 reproduz mais no Supavisor. O texto abaixo fica como registro do achado.
 
