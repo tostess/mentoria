@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { requireRole } from "@/lib/auth/session";
+import { contarNaoLidas } from "@/lib/conversas/dados";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -24,8 +25,10 @@ export default async function PartnerLayout({ children }: { children: ReactNode 
       ? { url: data.photo_url, nome: String(data.name ?? "") }
       : null;
 
+  const naoLidas = await contarNaoLidas(session.userId, "partner");
+
   return (
-    <AppShell shell="partner" session={session} foto={foto}>
+    <AppShell shell="partner" session={session} foto={foto} naoLidas={naoLidas}>
       {children}
     </AppShell>
   );

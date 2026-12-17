@@ -10,7 +10,7 @@ import {
   safeNext,
 } from "./routes";
 import { DEFAULT_TERMS } from "@/lib/terms";
-import { navFor, SHELL_BY_ROLE, type Shell } from "@/lib/roles";
+import { abasFor, navFor, SHELL_BY_ROLE, type Shell } from "@/lib/roles";
 
 describe("prefixo por segmento", () => {
   /**
@@ -112,6 +112,33 @@ describe("navegação e acesso não divergem", () => {
         expect(canAccess(role, item.href)).toBe(donos.includes(role));
       }
     }
+  });
+});
+
+describe("abas do celular", () => {
+  it("são atalhos do próprio menu: toda aba está na navegação da casca", () => {
+    const shells: Shell[] = ["professional", "partner", "org", "admin"];
+    for (const shell of shells) {
+      const menu = navFor(shell, DEFAULT_TERMS).map((i) => i.href);
+      for (const aba of abasFor(shell, DEFAULT_TERMS) ?? []) {
+        expect(menu).toContain(aba.href);
+      }
+    }
+  });
+
+  it("só Profissional e Parceiro têm abas, no máximo quatro (a quinta é Mais)", () => {
+    expect(abasFor("org", DEFAULT_TERMS)).toBeNull();
+    expect(abasFor("admin", DEFAULT_TERMS)).toBeNull();
+    expect(abasFor("professional", DEFAULT_TERMS)?.length).toBe(4);
+    expect(abasFor("partner", DEFAULT_TERMS)?.length).toBe(4);
+  });
+
+  it("o número de não lidas vai só na aba de conversas", () => {
+    const abas = abasFor("professional", DEFAULT_TERMS, 3) ?? [];
+    expect(abas.filter((a) => a.contador !== undefined).map((a) => [a.href, a.contador])).toEqual([
+      ["/conversas", 3],
+    ]);
+    expect((abasFor("partner", DEFAULT_TERMS, 0) ?? []).some((a) => a.contador !== undefined)).toBe(false);
   });
 });
 

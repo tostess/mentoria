@@ -134,6 +134,29 @@ async function comQuemPode(supabase: Cliente, lado: Lado, meuId: string, outroId
 }
 
 /**
+ * Quantas mensagens recebidas ainda não foram lidas, para o número na aba
+ * "Conversas" do celular. Lida no layout por PostgREST (HTTP, fora do pool de
+ * `max: 1`), sob a RLS de quem está na conta. Falha vira zero: o número é
+ * conveniência e não pode derrubar a casca.
+ */
+export async function contarNaoLidas(meuId: string, lado: Lado): Promise<number> {
+  try {
+    const supabase = await createClient();
+    const c = colunas(lado);
+    const { count, error } = await supabase
+      .from("chat_messages")
+      .select("sender_id", { count: "exact", head: true })
+      .eq(c.minha, meuId)
+      .neq("sender_id", meuId)
+      .is("read_at", null);
+    if (error !== null) return 0;
+    return count ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
  * A lista de conversas: quem tem mentoria confirmada com a pessoa, mais quem já
  * trocou mensagem com ela (o chat continua legível mesmo se a mentoria foi
  * cancelada depois). Mais recentes primeiro.

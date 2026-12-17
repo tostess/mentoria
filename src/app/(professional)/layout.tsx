@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { requireRole } from "@/lib/auth/session";
+import { contarNaoLidas } from "@/lib/conversas/dados";
 import { carregarCarteira } from "@/lib/profissional/dados";
 
 /**
@@ -14,9 +15,10 @@ import { carregarCarteira } from "@/lib/profissional/dados";
 export default async function ProfessionalLayout({ children }: { children: ReactNode }) {
   const session = await requireRole("professional");
   const carteira = await carregarCarteira(session.userId);
+  const naoLidas = await contarNaoLidas(session.userId, "professional");
 
   return (
-    <AppShell shell="professional" session={session} saldo={carteira?.saldo ?? null}>
+    <AppShell shell="professional" session={session} saldo={carteira?.saldo ?? null} naoLidas={naoLidas}>
       {children}
     </AppShell>
   );

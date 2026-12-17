@@ -1341,6 +1341,12 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 
 ## Estado atual
 
+**17/12/2026 — melhorias de UX no celular, em produção a pedido.** Barra de abas embaixo para
+Profissional e Parceiro (`abasFor` em `lib/roles.ts`; RH e operadora sem abas), não lidas na aba
+Conversas, saldo de fichas no topo do celular, alvos de toque de 44px nos horários e "Salvar no
+calendário" (`lib/agenda-externa`). Análise e próxima rodada em `docs/analise-ux-2026-12-17.md`.
+Sem migração.
+
 Fase: **F4 (marca por empresa) na `main` e em produção desde 07/10/2026** — aprovada por você
 ("pode implementar") depois do Preview da `f4` e publicada por fast-forward (`git push origin
 f4:main`, porque a `main` local estava presa numa worktree de outra sessão). Deploy `Ready`,

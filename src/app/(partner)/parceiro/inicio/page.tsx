@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AdicionarAAgenda } from "@/components/agenda/AdicionarAAgenda";
+import { juntar } from "@/components/agenda/OfertaDeCancelamento";
 import { botaoDaSala, quandoAbreASala } from "@/components/agenda/EntrarNaSala";
 import { LinhaDeSessao } from "@/components/agenda/LinhaDeSessao";
 import { PageHeader } from "@/components/shell/PageHeader";
@@ -123,7 +125,17 @@ export default async function Page() {
                     agora={agora}
                     visao={{ lado: "partner", parceiro: t.partner }}
                     direita={botaoDaSala(s, agora)}
-                    detalhe={quandoAbreASala(s, agora, fuso)}
+                    detalhe={juntar(
+                      quandoAbreASala(s, agora, fuso),
+                      <AdicionarAAgenda
+                        id={s.id}
+                        titulo={`${cap(t.session)} com ${s.outro.nome}`}
+                        inicio={s.inicio.toISOString()}
+                        fim={s.fim.toISOString()}
+                        caminho="/parceiro/agenda"
+                        className="mt-1"
+                      />,
+                    )}
                   />
                 ))}
               </ul>

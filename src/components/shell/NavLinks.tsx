@@ -17,7 +17,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`group flex items-center gap-2.5 rounded-[9px] px-2.5 py-[9px] text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`group flex items-center gap-2.5 rounded-[9px] px-2.5 py-3 text-[13.5px] lg:py-[9px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               active ? "bg-accent-10 font-semibold text-on-soft" : "text-stone hover:bg-mist hover:text-ink"
             }`}
           >
