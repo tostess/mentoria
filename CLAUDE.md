@@ -639,6 +639,12 @@ avulso à mão (a compra pelo painel já existe) e o checkout entra depois.
 Fora do piloto: convite por token de Parceiro, candidatura espontânea, console do RH, briefing,
 avaliação, fila de espera, moderação.
 
+**Fila de decisões desligada (19/12/2026, pedido do João).** A `/admin/fila` é a caixa da moderação
+da F1.5 (candidaturas a Parceiro, denúncias, avaliações baixas, contestações) e ainda era só um
+esqueleto. Com `FILA_DE_DECISOES_ATIVA = false` em `src/lib/roles.ts`, ela sai do menu do admin e a
+rota responde 404; o código fica. Religar só no dia em que a F1.5 for implementada: trocar para
+`true` e tirar esta nota.
+
 **Produto (nov/2026 – fev/2027):** F1.5 convite e moderação · F2 console do RH · F3 grade semanal
 completa · F4 personalização por empresa · F6 briefing · F7 cancelamento e fila de espera ·
 F8 avaliação · F9 horas do Parceiro · F10 escuta por IA, resumo e check-in · F11 assistente e

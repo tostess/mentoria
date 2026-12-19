@@ -18,6 +18,16 @@ export type NavItem = { href: string; label: string; icone: NomeIcone };
 /** Aba da barra do celular, com número opcional (mensagens não lidas). */
 export type Aba = NavItem & { contador?: number };
 
+/**
+ * Fila de decisões (F1.5): a caixa da moderação para candidaturas a Parceiro,
+ * denúncias, avaliações baixas e contestações. Ainda não foi implementada, então
+ * fica fora do menu e a rota responde 404. Desligada em 19/12/2026 a pedido do
+ * João; volta no dia em que a F1.5 for feita. Para religar, troque para `true`.
+ */
+export const FILA_DE_DECISOES_ATIVA = false;
+
+const FILA_DE_DECISOES: NavItem = { href: "/admin/fila", label: "Fila de decisões", icone: "inbox" };
+
 export const SHELL_BY_ROLE: Record<Role, Shell> = {
   professional: "professional",
   partner: "partner",
@@ -80,7 +90,7 @@ export function navFor(shell: Shell, t: Terms): NavItem[] {
         { href: "/admin/cadastros", label: "Cadastros", icone: "user-check" },
         { href: "/admin/parceiros", label: t.partners, icone: "handshake" },
         { href: "/admin/atividade", label: "Atividade", icone: "history" },
-        { href: "/admin/fila", label: "Fila de decisões", icone: "inbox" },
+        ...(FILA_DE_DECISOES_ATIVA ? [FILA_DE_DECISOES] : []),
         { href: "/admin/personalizacao", label: "Personalização", icone: "palette" },
       ];
   }
@@ -137,7 +147,7 @@ export function gruposDoAdmin(t: Terms, contadores: { cadastros: number }): Grup
       titulo: "Decisões",
       itens: [
         { href: "/admin/cadastros", label: "Cadastros", icone: "user-check", contador: contadores.cadastros },
-        { href: "/admin/fila", label: "Fila de decisões", icone: "inbox" },
+        ...(FILA_DE_DECISOES_ATIVA ? [FILA_DE_DECISOES] : []),
       ],
     },
     {
