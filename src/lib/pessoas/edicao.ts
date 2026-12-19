@@ -391,3 +391,59 @@ export async function acessoNaTransacao(
 
   return { mudou: true };
 }
+
+/**
+ * Liga ou desliga o acesso de uma conta da operação (`admin` ou `moderator`).
+ *
+ * Duas travas, as duas conferidas aqui e não só na tela:
+ * - ninguém desliga a si mesmo — é o caminho mais curto para a plataforma
+ *   ficar sem ninguém que a abra;
+ * - a última operadora ativa não sai: sem `admin` ativo, só o `seed:admin`
+ *   devolve a entrada.
+ *
+ * O token de quem foi desligado vale até expirar; o hook já o emite sem papel
+ * na renovação seguinte, como no Profissional.
+ */
+export async function acessoDoOperadorNaTransacao(
+  tx: postgres.TransactionSql,
+  id: string,
+  ativo: boolean,
+  ator: Ator,
+): Promise<{ mudou: boolean }> {
+  if (!ativo && id === ator.id) {
+    throw new TransicaoInvalida("Você não pode desativar a sua própria conta.");
+  }
+
+  const [linha] = await tx<{ active: boolean; role: string }[]>`
+    select active, role::text as role
+      from profiles
+     where id = ${id}
+       and role in ('admin', 'moderator')
+       and deleted_at is null
+       for update`;
+  if (!linha) throw new PessoaInexistente();
+  if (linha.active === ativo) return { mudou: false };
+
+  if (!ativo && linha.role === "admin") {
+    const [{ outras }] = await tx<{ outras: number }[]>`
+      select count(*)::int as outras
+        from profiles
+       where role = 'admin' and active and deleted_at is null and id <> ${id}`;
+    if (outras === 0) {
+      throw new TransicaoInvalida("Esta é a última conta de operadora ativa e precisa continuar.");
+    }
+  }
+
+  await tx`update profiles set active = ${ativo} where id = ${id}`;
+
+  await registrarAuditoria(tx, {
+    ator,
+    acao: ativo ? "reativar_conta" : "desativar_conta",
+    entidade: "profiles",
+    entidadeId: id,
+    antes: { active: !ativo },
+    depois: { active: ativo },
+  });
+
+  return { mudou: true };
+}

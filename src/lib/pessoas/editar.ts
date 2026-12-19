@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { EmailJaUsado, ehEmailRepetido, senhaProvisoria } from "./criar";
 import {
   PessoaInexistente,
+  acessoDoOperadorNaTransacao,
   acessoNaTransacao,
   edicaoParceiroNaTransacao,
   edicaoProfissionalNaTransacao,
@@ -156,6 +157,15 @@ export async function alterarAcesso(
   ator: Ator,
 ): Promise<{ mudou: boolean }> {
   return getSql().begin((tx) => acessoNaTransacao(tx, id, orgId, ativo, ator));
+}
+
+/** Liga ou desliga uma conta da operação — travas em `acessoDoOperadorNaTransacao`. */
+export async function alterarAcessoDoOperador(
+  id: string,
+  ativo: boolean,
+  ator: Ator,
+): Promise<{ mudou: boolean }> {
+  return getSql().begin((tx) => acessoDoOperadorNaTransacao(tx, id, ativo, ator));
 }
 
 export type Alvo = { papel: "partner" } | { papel: "professional"; orgId: string };

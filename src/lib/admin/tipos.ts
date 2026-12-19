@@ -29,3 +29,18 @@ export type ParceiroNaLista = {
   sessoes: number;
   maxPorSemana: number;
 };
+
+export type UsuarioNaLista = {
+  id: string;
+  nome: string;
+  email: string;
+  foto: string | null;
+  papel: "admin" | "moderator" | "org_admin" | "partner" | "professional";
+  orgId: string | null;
+  /** Nome da empresa; `null` para a operação, Parceiros e contas pessoais. */
+  empresa: string | null;
+  /** `individual` quando o Profissional é avulso (conta pessoal). */
+  tipoDeConta: "empresa" | "individual" | null;
+  ativo: boolean;
+  criadoEm: Date;
+};

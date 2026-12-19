@@ -89,6 +89,7 @@ export function navFor(shell: Shell, t: Terms): NavItem[] {
         { href: "/admin/contas-pessoais", label: t.individuals, icone: "user" },
         { href: "/admin/cadastros", label: "Cadastros", icone: "user-check" },
         { href: "/admin/parceiros", label: t.partners, icone: "handshake" },
+        { href: "/admin/usuarios", label: "Usuários", icone: "users" },
         { href: "/admin/atividade", label: "Atividade", icone: "history" },
         ...(FILA_DE_DECISOES_ATIVA ? [FILA_DE_DECISOES] : []),
         { href: "/admin/personalizacao", label: "Personalização", icone: "palette" },
@@ -161,6 +162,7 @@ export function gruposDoAdmin(t: Terms, contadores: { cadastros: number }): Grup
     {
       titulo: "Plataforma",
       itens: [
+        { href: "/admin/usuarios", label: "Usuários", icone: "users" },
         { href: "/admin/atividade", label: "Atividade", icone: "history" },
         { href: "/admin/personalizacao", label: "Personalização", icone: "palette" },
       ],

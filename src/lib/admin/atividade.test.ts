@@ -153,3 +153,14 @@ describe("catálogo de ações auditadas", () => {
     expect(frase(evento("toString"))).toBe("João Paulo Ferreira — tostring");
   });
 });
+
+describe("conta da equipe da operadora", () => {
+  it("diz que papel a conta criada recebeu", () => {
+    expect(frase(evento("criar_operador", { depois: { papel: "admin" } }))).toContain(
+      `criou a conta de ${t.admin.toLowerCase()} de Helena Braga`,
+    );
+    expect(frase(evento("criar_operador", { depois: { papel: "moderator" } }))).toContain(
+      `criou a conta de ${t.moderator.toLowerCase()} de Helena Braga`,
+    );
+  });
+});
