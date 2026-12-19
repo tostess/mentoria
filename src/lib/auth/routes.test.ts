@@ -10,7 +10,7 @@ import {
   safeNext,
 } from "./routes";
 import { DEFAULT_TERMS } from "@/lib/terms";
-import { abasFor, navFor, SHELL_BY_ROLE, type Shell } from "@/lib/roles";
+import { abasFor, FILA_DE_DECISOES_ATIVA, gruposDoAdmin, navFor, SHELL_BY_ROLE, type Shell } from "@/lib/roles";
 
 describe("prefixo por segmento", () => {
   /**
@@ -168,5 +168,15 @@ describe("safeNext", () => {
   it("vazio é ausência de destino", () => {
     expect(safeNext(null, pro)).toBeNull();
     expect(safeNext("", pro)).toBeNull();
+  });
+});
+
+describe("fila de decisões desligada", () => {
+  it("fica fora dos menus do admin enquanto não for implementada", () => {
+    expect(FILA_DE_DECISOES_ATIVA).toBe(false);
+    const menu = navFor("admin", DEFAULT_TERMS).map((i) => i.href);
+    const grupos = gruposDoAdmin(DEFAULT_TERMS, { cadastros: 0 }).flatMap((g) => g.itens.map((i) => i.href));
+    expect(menu).not.toContain("/admin/fila");
+    expect(grupos).not.toContain("/admin/fila");
   });
 });
