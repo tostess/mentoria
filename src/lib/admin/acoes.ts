@@ -37,8 +37,10 @@ import { chaveAlocacaoManual } from "@/lib/ledger/keys";
 import {
   EmailJaUsado,
   ENGAJAMENTOS,
+  PAPEIS_DA_OPERACAO,
   criarContaPessoal,
   criarEmpresa,
+  criarOperador,
   criarParceiro,
   criarProfissional,
 } from "@/lib/pessoas/criar";
@@ -48,6 +50,7 @@ import {
   TemSessaoFutura,
   TransicaoInvalida,
   alterarAcesso,
+  alterarAcessoDoOperador,
   alterarStatusDoParceiro,
   editarParceiro,
   editarProfissional,
@@ -533,6 +536,60 @@ export async function novaSenhaAcao(
     return sucesso(
       "Senha nova gerada. A anterior deixou de valer — repasse esta, que aparece uma vez só.",
       credencial,
+    );
+  });
+}
+
+/**
+ * Cria uma conta da operação pela tela de Usuários: `admin` (a mesma visão e as
+ * mesmas ações de quem cria) ou `moderator`. Só a operadora cria.
+ */
+export async function criarOperadorAcao(
+  _anterior: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const ator = await exigeOperadora();
+
+  return executando(async () => {
+    const email = campoEmail(form, "email");
+    const papel = opcao(form, "papel", "o papel", PAPEIS_DA_OPERACAO);
+
+    const { senha } = await criarOperador({
+      nome: texto(form, "nome", "o nome", 160),
+      email,
+      papel,
+      ator,
+    });
+
+    refresh();
+    return sucesso(
+      papel === "admin"
+        ? "Conta de operadora criada, com a mesma visão do admin que você tem. Repasse o acesso abaixo — ele aparece uma vez só."
+        : "Conta de moderação criada. Repasse o acesso abaixo — ele aparece uma vez só.",
+      { email, senha },
+    );
+  });
+}
+
+/** Desliga ou religa uma conta da operação. Ninguém desliga a si mesmo. */
+export async function alterarAcessoOperadorAcao(
+  _anterior: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const ator = await exigeOperadora();
+
+  return executando(async () => {
+    const id = campoId(form, "id", "A pessoa");
+    const ativo = opcao(form, "ativo", "o estado do acesso", ["sim", "nao"] as const) === "sim";
+
+    const { mudou } = await alterarAcessoDoOperador(id, ativo, ator);
+
+    refresh();
+    if (!mudou) return sucesso(ativo ? "O acesso já estava ativo." : "O acesso já estava desativado.");
+    return sucesso(
+      ativo
+        ? "Acesso reativado. A próxima entrada já funciona."
+        : "Acesso desativado. A próxima entrada é recusada.",
     );
   });
 }

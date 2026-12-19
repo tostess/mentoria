@@ -243,6 +243,18 @@ export const ACOES = {
       ];
     },
   },
+  criar_operador: {
+    icone: () => "user-plus",
+    tom: () => "accent",
+    predicado: (ev, t) => [
+      fraco(
+        campo(ev.depois, "papel") === "moderator"
+          ? `criou a conta de ${t.moderator.toLowerCase()} de `
+          : `criou a conta de ${t.admin.toLowerCase()} de `,
+      ),
+      forte(nomeDoAlvo(ev)),
+    ],
+  },
   criar_parceiro: {
     icone: () => "user-plus",
     tom: () => "accent",
@@ -401,6 +413,7 @@ export function rotuloDaAcao(acao: AcaoAuditada, t: Terms): string {
     aprovar_cadastro: "Aprovar cadastro",
     recusar_cadastro: "Recusar cadastro",
     anonimizar_cadastros: "Anonimizar cadastros",
+    criar_operador: "Criar conta da operação",
     criar_parceiro: `Criar ${t.partner}`,
     editar_parceiro: `Editar ${t.partner}`,
     alterar_status_parceiro: `Status de ${t.partner}`,

@@ -211,3 +211,41 @@ export async function parceiroNaTransacao(
     },
   });
 }
+
+/** Os papéis da equipe da operadora — as contas sem empresa que abrem o `/admin`. */
+export const PAPEIS_DA_OPERACAO = ["admin", "moderator"] as const;
+export type PapelDaOperacao = (typeof PAPEIS_DA_OPERACAO)[number];
+
+export type NovoOperador = {
+  nome: string;
+  email: string;
+  papel: PapelDaOperacao;
+  ator: Ator;
+};
+
+/**
+ * Conta da equipe da operadora, criada pela tela de Usuários (19/12/2026,
+ * pedido do João): `admin` tem a mesma visão e as mesmas ações de quem a
+ * criou; `moderator` divide a casca e só acompanha.
+ *
+ * Invariante 9: sem `org_id` — a operadora não pertence a empresa nenhuma, e o
+ * `check` de `profiles` recusaria a linha com empresa. É a mesma linha que o
+ * `seed:admin` escreve, agora com autor e auditoria.
+ */
+export async function operadorNaTransacao(
+  tx: postgres.TransactionSql,
+  userId: string,
+  novo: NovoOperador,
+): Promise<void> {
+  await tx`
+    insert into profiles (id, role, name, email)
+    values (${userId}, ${novo.papel}::user_role, ${novo.nome}, ${novo.email})`;
+
+  await registrarAuditoria(tx, {
+    ator: novo.ator,
+    acao: "criar_operador",
+    entidade: "profiles",
+    entidadeId: userId,
+    depois: { nome: novo.nome, email: novo.email, papel: novo.papel },
+  });
+}

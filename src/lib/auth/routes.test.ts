@@ -180,3 +180,15 @@ describe("fila de decisões desligada", () => {
     expect(grupos).not.toContain("/admin/fila");
   });
 });
+
+describe("tela de usuários", () => {
+  it("aparece nos dois menus do admin e só abre para a operação", () => {
+    const menu = navFor("admin", DEFAULT_TERMS).map((i) => i.href);
+    const grupos = gruposDoAdmin(DEFAULT_TERMS, { cadastros: 0 }).flatMap((g) => g.itens.map((i) => i.href));
+    expect(menu).toContain("/admin/usuarios");
+    expect(grupos).toContain("/admin/usuarios");
+    expect(canAccess("admin", "/admin/usuarios")).toBe(true);
+    expect(canAccess("partner", "/admin/usuarios")).toBe(false);
+    expect(canAccess("org_admin", "/admin/usuarios")).toBe(false);
+  });
+});

@@ -8,10 +8,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   contaPessoalNaTransacao,
   empresaNaTransacao,
+  operadorNaTransacao,
   parceiroNaTransacao,
   profissionalNaTransacao,
   type NovaContaPessoal,
   type NovaEmpresa,
+  type NovoOperador,
   type NovoParceiro,
   type NovoProfissional,
 } from "./operacoes";
@@ -31,9 +33,11 @@ import {
  * metade".
  */
 
-export { ENGAJAMENTOS } from "./operacoes";
+export { ENGAJAMENTOS, PAPEIS_DA_OPERACAO } from "./operacoes";
 export type {
   Engajamento,
+  NovoOperador,
+  PapelDaOperacao,
   NovaContaPessoal,
   NovaEmpresa,
   NovoParceiro,
@@ -95,6 +99,11 @@ export async function criarContaPessoal(nova: NovaContaPessoal): Promise<PessoaC
 
 export async function criarParceiro(novo: NovoParceiro): Promise<PessoaCriada> {
   return comIdentidade(novo.email, (userId, tx) => parceiroNaTransacao(tx, userId, novo));
+}
+
+/** Conta da equipe da operadora (tela de Usuários), com senha provisória. */
+export async function criarOperador(novo: NovoOperador): Promise<PessoaCriada> {
+  return comIdentidade(novo.email, (userId, tx) => operadorNaTransacao(tx, userId, novo));
 }
 
 /**

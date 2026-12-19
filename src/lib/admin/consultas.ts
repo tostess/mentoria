@@ -7,9 +7,10 @@ import { parseBranding } from "@/lib/config/app-config";
 import { marcaDoBranding, type MarcaDaEmpresa } from "@/lib/marca/operacoes";
 import type { DadosDoParceiro } from "@/lib/pessoas/edicao";
 import type { EventoDeAtividade } from "./atividade";
-import type { Colaborador, ParceiroNaLista } from "./tipos";
+import type { Colaborador, ParceiroNaLista, UsuarioNaLista } from "./tipos";
+import { ordenarUsuarios } from "./usuarios";
 
-export type { Colaborador, ParceiroNaLista } from "./tipos";
+export type { Colaborador, ParceiroNaLista, UsuarioNaLista } from "./tipos";
 
 /**
  * As leituras do painel da operadora.
@@ -316,6 +317,39 @@ export async function listarParceiros(): Promise<ParceiroNaLista[]> {
     .orderBy(asc(profiles.name));
 
   return linhas;
+}
+
+/**
+ * Todas as contas da plataforma, para a tela de Usuários: a operação, os RHs,
+ * os Parceiros e os Profissionais (de empresa e avulsos). Contas apagadas pela
+ * LGPD (`deleted_at`) ficam fora.
+ */
+export async function listarUsuarios(): Promise<UsuarioNaLista[]> {
+  const linhas = await getDb()
+    .select({
+      id: profiles.id,
+      nome: profiles.name,
+      email: profiles.email,
+      foto: profiles.photoUrl,
+      papel: profiles.role,
+      orgId: profiles.orgId,
+      nomeDaOrg: orgs.name,
+      tipoDeConta: orgs.kind,
+      ativo: profiles.active,
+      criadoEm: profiles.createdAt,
+    })
+    .from(profiles)
+    .leftJoin(orgs, eq(orgs.id, profiles.orgId))
+    .where(isNull(profiles.deletedAt));
+
+  return ordenarUsuarios(
+    linhas.map(({ nomeDaOrg, tipoDeConta, ...u }) => ({
+      ...u,
+      tipoDeConta: tipoDeConta ?? null,
+      // O nome da `org` individual é o da própria pessoa: não é empresa.
+      empresa: tipoDeConta === "empresa" ? nomeDaOrg : null,
+    })),
+  );
 }
 
 export type AcaoRegistrada = EventoDeAtividade & {

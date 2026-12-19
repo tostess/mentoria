@@ -645,6 +645,15 @@ esqueleto. Com `FILA_DE_DECISOES_ATIVA = false` em `src/lib/roles.ts`, ela sai d
 rota responde 404; o código fica. Religar só no dia em que a F1.5 for implementada: trocar para
 `true` e tirar esta nota.
 
+**Usuários (19/12/2026, pedido do João).** `/admin/usuarios`, no grupo Plataforma do menu: todas as
+contas (operação, RH, Parceiros, Profissionais de empresa e avulsos) com busca e filtro por papel, e a
+linha leva à página de cada um. A equipe da operadora nasce ali: `criarOperador` (`lib/pessoas`) cria
+`admin` (mesma visão e ações de quem cria) ou `moderator`, sem `org_id`, com senha provisória mostrada
+uma vez e auditoria `criar_operador`. `alterarAcessoDoOperador` desliga e religa a conta da operação
+(`desativar_conta`/`reativar_conta`), recusando desligar a si mesmo e a última `admin` ativa. Só
+`admin` escreve; a moderação vê a tela só para leitura. Sem migração. O `seed:admin` continua sendo o
+caminho da primeira operadora.
+
 **Produto (nov/2026 – fev/2027):** F1.5 convite e moderação · F2 console do RH · F3 grade semanal
 completa · F4 personalização por empresa · F6 briefing · F7 cancelamento e fila de espera ·
 F8 avaliação · F9 horas do Parceiro · F10 escuta por IA, resumo e check-in · F11 assistente e
