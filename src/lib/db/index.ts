@@ -3,7 +3,7 @@ import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { requireDatabaseUrl } from "@/lib/env.server";
-import { modoDaConexao, opcoesDaConexao, type ModoDaConexao } from "./modo";
+import { modoDaConexao, opcoesDaConexao, urlDaConexao, type ModoDaConexao } from "./modo";
 import * as schema from "./schema";
 
 type DrizzleDb = ReturnType<typeof buildDb>;
@@ -18,7 +18,7 @@ const globalForDb = globalThis as unknown as {
 };
 
 function buildDb() {
-  const url = requireDatabaseUrl();
+  const url = urlDaConexao(requireDatabaseUrl(), process.env.DATABASE_POOLER);
 
   /**
    * ATENÇÃO — no pooler de transação (6543), nunca dispare duas consultas
@@ -76,5 +76,5 @@ export function getSql() {
  */
 export function modoDaConexaoAtual(): ModoDaConexao | null {
   const url = process.env.DATABASE_URL;
-  return url ? modoDaConexao(url) : null;
+  return url ? modoDaConexao(urlDaConexao(url, process.env.DATABASE_POOLER)) : null;
 }
