@@ -23,6 +23,18 @@ export type OpcoesDaConexao = {
   max_pipeline?: number;
 };
 
+/**
+ * `DATABASE_POOLER=transacao` troca a porta 5432 do pooler do Supabase pela
+ * 6543 (mesmo host, usuário e senha), sem mexer na `DATABASE_URL`, que é
+ * sensível na Vercel e não pode ser lida para edição. Qualquer outro valor, ou
+ * nenhum, deixa a URL como está. Voltar para o pooler de sessão é apagar a
+ * variável e publicar de novo.
+ */
+export function urlDaConexao(url: string, pooler?: string): string {
+  if (pooler?.trim().toLowerCase() !== "transacao") return url;
+  return url.replace(/(@[^/@?#]+\.pooler\.supabase\.com):5432(?=[/?#]|$)/, "$1:6543");
+}
+
 /** Conexões por instância no pooler de sessão, quando a variável não diz. */
 export const MAX_SESSAO_PADRAO = 3;
 

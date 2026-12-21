@@ -765,6 +765,11 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   (6543, `prepare: false`, `max: 1`, `max_pipeline: 0`) não tem esse teto e, no Preview em
   17/12, 20 consultas em paralelo numa conexão usada voltaram — inclusive sem o `max_pipeline`.
   `/api/health` mostra `database.modo` (`sessao`, `transacao` ou `direta`). Ver `lib/db/modo.ts`.
+  Desde 21/12/2026, com o sim do João, a produção roda no **pooler de transação**: a variável
+  `DATABASE_POOLER=transacao` (comum, não secreta) faz `urlDaConexao` trocar a porta 5432 da
+  `DATABASE_URL` pela 6543, mesmo host e senha. A `DATABASE_URL` é sensível na Vercel e não dá para
+  ler e editar; por isso a troca é por variável. Voltar ao pooler de sessão: apagar
+  `DATABASE_POOLER` e publicar de novo.
 - **`drizzle-kit push` não existe no projeto.** Sincroniza sem gerar arquivo e fura a regra de
   migração versionada. Só `db:generate` + `db:migrate`.
 - **No Next 16 `middleware.ts` virou `proxy.ts`.** É lá que a sessão do Supabase é renovada — por
