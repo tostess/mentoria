@@ -762,7 +762,7 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   `prepare` ligado, até 3 conexões por instância, `DATABASE_POOL_MAX`). Limite medido em
   17/12/2026: o pooler de sessão aceita só **15 clientes** (`pool_size`); 20 requisições
   simultâneas deram 18 ok e 2 erros rápidos `EMAXCONNSESSION` (sem trava). O pooler de transação
-  (6543, `prepare: false`, `max: 1`, `max_pipeline: 0`) não tem esse teto e, no Preview em
+  (6543, `prepare: false`, `max: 1`, `max_pipeline: 1`) não tem esse teto e, no Preview em
   17/12, 20 consultas em paralelo numa conexão usada voltaram — inclusive sem o `max_pipeline`.
   `/api/health` mostra `database.modo` (`sessao`, `transacao` ou `direta`). Ver `lib/db/modo.ts`.
   Desde 21/12/2026, com o sim do João, a produção roda no **pooler de transação**: a variável
@@ -846,7 +846,8 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   roadmap trocada de propósito, uma vez.
 - **Nunca duas consultas Drizzle em paralelo na conexão de runtime — regra nascida no pooler de
   transação.** Em 17/12/2026 a trava não se reproduziu mais (nem no pooler de transação), e o
-  pooler de transação ganhou `max_pipeline: 0`; a regra fica por garantia. O pooler de transação roda
+  pooler de transação ganhou `max_pipeline: 1` (nunca 0: com 0 o `begin` do postgres.js quebra
+  toda transação, o que parou os crons de 22 a 26/12/2026); a regra fica por garantia. O pooler de transação roda
   com `max: 1`, e um `Promise.all` de duas consultas Drizzle sobre uma conexão **já usada** entala a
   conexão para sempre — não é lentidão, é `state = active` em `pg_stat_activity` esperando o cliente
   para sempre. E como a conexão vive no `globalThis`, o processo inteiro para junto: toda requisição

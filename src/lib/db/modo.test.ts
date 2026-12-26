@@ -37,8 +37,12 @@ describe("opcoesDaConexao", () => {
     expect(opcoesDaConexao(transacao)).toMatchObject({
       prepare: false,
       max: 1,
-      max_pipeline: 0,
+      max_pipeline: 1,
     });
+  });
+
+  it("nunca usa max_pipeline 0, que quebra o begin do postgres.js", () => {
+    expect(opcoesDaConexao(transacao).max_pipeline).toBeGreaterThanOrEqual(1);
   });
 
   it("não manda consulta em fila fora do pooler de transação", () => {

@@ -35,6 +35,9 @@ export function urlDaConexao(url: string, pooler?: string): string {
   return url.replace(/(@[^/@?#]+\.pooler\.supabase\.com):5432(?=[/?#]|$)/, "$1:6543");
 }
 
+/** Fila mínima que o `begin` do postgres.js aceita; 0 quebra toda transação. */
+export const MAX_PIPELINE_TRANSACAO = 1;
+
 /** Conexões por instância no pooler de sessão, quando a variável não diz. */
 export const MAX_SESSAO_PADRAO = 3;
 
@@ -61,12 +64,15 @@ export function opcoesDaConexao(
   const modo = modoDaConexao(url);
   const base = { idle_timeout: 20, connect_timeout: 10 };
 
-  // `max_pipeline: 0`: a conexão só recebe a próxima consulta quando a anterior
-  // voltou. A trava antiga aparecia com consultas em fila (pipeline) nesta
-  // conexão única; em 17/12/2026 o Supavisor já não travava assim (20 em
-  // paralelo no Preview), mas a garantia fica.
+  // `max_pipeline: 1`, nunca 0. Com 0 o postgres.js não reserva a conexão no
+  // `begin` (o `onexecute` só roda quando `sent.length < max_pipeline`), e
+  // toda transação quebra com "Cannot set properties of undefined (setting
+  // 'onclose')". Foi o que parou os crons em produção de 22 a 26/12/2026,
+  // quando o pooler de transação foi ligado. Com 1, a conexão aceita no máximo
+  // uma consulta na fila atrás da que está rodando. A trava antiga com
+  // consultas em fila não se reproduziu em 17/12 (20 em paralelo no Preview).
   if (modo === "transacao")
-    return { ...base, prepare: false, max: 1, max_pipeline: 0 };
+    return { ...base, prepare: false, max: 1, max_pipeline: MAX_PIPELINE_TRANSACAO };
   if (modo === "direta") return { ...base, prepare: true, max: 10 };
 
   const pedido = Number.parseInt(maxSessao ?? "", 10);
