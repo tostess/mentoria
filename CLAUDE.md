@@ -139,7 +139,7 @@ vira query, não cron de pré-agregação).
     sem vaga. Todo horário exibido vem do motor.
 15. **Sinal de demanda é agregado e anônimo.** Nunca quem, nunca de qual empresa.
 16. **Trabalho agendado é idempotente**, via `idempotency_key` única
-    (`alloc_{userId}_{YYYYMM}`, `reminder24_{bookingId}`, `nudge_{userId}_{YYYYWW}`).
+    (`alloc_{userId}_{YYYYMM}`, `reminder24_{bookingId}_{userId}`, `nudge_{userId}_{YYYYWW}`).
 17. **Production → `mentoria`; Preview e Development → `mentoria-dev`.**
 18. **Presença é derivada da sala.** O fechamento lê a presença no Daily (`GET /meetings`) e grava
     `session_events` e `attended_*`. O Parceiro só **corrige**, e a correção grava `audit_logs`.
@@ -669,6 +669,23 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 ---
 
 ## Decisões tomadas
+
+- **E-mail da etapa 1 pronto e desligado** (26/12/2026, pedido do João: "Deixe pronto na branch",
+  enquanto o domínio da Odília não chega). Branch `emails-e-lembretes`. `src/lib/email/`: `config.ts`
+  (lê `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`, `EMAIL_DESTINO_TESTE`, `APP_URL`; sem chave ou
+  remetente fica **desligado** e nada é gravado), `modelos.ts` (B1 a B5 e os três modelos do Supabase
+  Auth, com o nome e as cores de `resolveTheme(app_config.branding)`), `resend.ts` (REST por
+  `fetch`, sem SDK, com `Idempotency-Key`), `envio.ts` (reserva em `notifications` antes do envio,
+  `sent_at` depois, reserva apagada se o Resend falhar), `avisos.ts` (aprovação, recusa, mensagem
+  nova) e `lembretes.ts` (cron `send-reminders`, 15 min). Decisões: **fora da produção só envia com
+  `EMAIL_DESTINO_TESTE`**, e tudo vai para ela, porque o Preview grava no banco de produção; o
+  lembrete de 24 h vale de 24 h a 3 h antes e o de 1 h na última hora; uma chave por lado
+  (`reminder24_{bookingId}_{userId}`); aviso de mensagem nova no máximo um a cada 3 h por conversa, sem
+  o texto da mensagem (invariante 10); a recusa não tem perfil (o login é apagado), então vai só com a
+  chave do Resend; os avisos de ação saem em `after()`, sem atrasar nem desfazer a ação; rodapé sem
+  "mude em Minha conta", porque ainda não há tela de `notif_prefs`. Nome da plataforma: `branding.name`,
+  senão o nome em `EMAIL_FROM`. Modelos do login em `docs/emails-auth/`, gerados de `modeloDoAuth` e
+  conferidos por teste; o passo a passo de ligar está no `README.md` de lá. Sem migração.
 
 - **Resumo da sessão anterior** (17/12/2026, pedido do João por voz: "é importante que quem for ser
   mentorado queira enviar esse resumo ou não para o próximo mentor"). Tabela `session_summaries`, uma

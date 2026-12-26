@@ -1,10 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { PedidoInexistente, PedidoJaDecidido, aprovarPedidos, recusarPedido } from "@/lib/cadastro";
 import { loadAppConfig } from "@/lib/config/load";
+import { avisarCadastroAprovado, avisarCadastroRecusado } from "@/lib/email/avisos";
+import { avisarEmSegundoPlano } from "@/lib/email/segundo-plano";
 import {
   CampoInvalido,
   cnpjOpcional,
@@ -615,8 +618,17 @@ export async function aprovarCadastrosAcao(
     if (ids.length > LOTE_MAX) throw new CampoInvalido(`No máximo ${LOTE_MAX} pedidos por vez.`);
     if (ids.some((id) => !ehId(id))) throw new CampoInvalido("Um dos pedidos não foi informado corretamente.");
 
-    const { aprovados, falhas } = await aprovarPedidos(ids, ator);
+    const { aprovados, contas, falhas } = await aprovarPedidos(ids, ator);
     if (aprovados.length > 0) refresh();
+
+    // B1: um e-mail por conta aprovada, depois da resposta.
+    if (contas.length > 0) {
+      after(async () => {
+        for (const userId of contas) {
+          await avisarEmSegundoPlano("cadastro_aprovado", () => avisarCadastroAprovado(userId));
+        }
+      });
+    }
 
     const ok =
       aprovados.length === 0
@@ -641,7 +653,9 @@ export async function recusarCadastroAcao(
   return executando(async () => {
     const id = campoId(form, "pedido", "O pedido");
     const motivo = textoOpcional(form, "motivo", 500);
-    const nome = await recusarPedido(id, ator, motivo);
+    const { nome, email } = await recusarPedido(id, ator, motivo);
+    // B2: sem o motivo, que é interno.
+    after(() => avisarEmSegundoPlano("cadastro_recusado", () => avisarCadastroRecusado({ id, nome, email })));
     refresh();
     return sucesso(`Pedido de ${nome} recusado.`);
   });
