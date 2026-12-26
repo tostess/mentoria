@@ -49,8 +49,11 @@ export const PUBLIC_PREFIXES: readonly string[] = ["/entrar", "/cadastro", "/rec
  * Rotas abertas com ou sem sessão. A página do link de recuperação não pode
  * mandar quem já está logado para a casca: o redirecionamento levaria junto o
  * fragmento com os tokens, e a pessoa perderia o link sem trocar a senha.
+ *
+ * A vitrine (`/conheca`) também: é a página de apresentação da plataforma, e
+ * quem já tem conta pode abri-la pelo link sem ser mandado para a casca.
  */
-export const OPEN_PREFIXES: readonly string[] = ["/redefinir-senha"];
+export const OPEN_PREFIXES: readonly string[] = ["/redefinir-senha", "/conheca"];
 
 /**
  * Prefixo por **segmento**, nunca por string.

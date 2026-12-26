@@ -81,6 +81,13 @@ describe("acesso por papel", () => {
     expect(safeNext("/recuperar-senha", "admin")).toBeNull();
   });
 
+  it("a vitrine abre com ou sem sessão e não serve de destino depois da entrada", () => {
+    expect(isOpenPath("/conheca")).toBe(true);
+    expect(isOpenPath("/conhecas")).toBe(false);
+    expect(rolesFor("/conheca")).toBeNull();
+    expect(safeNext("/conheca", "professional")).toBeNull();
+  });
+
   it("/admin/cadastros é da equipe da operadora, não do avulso", () => {
     expect(canAccess("admin", "/admin/cadastros")).toBe(true);
     expect(canAccess("moderator", "/admin/cadastros")).toBe(true);
