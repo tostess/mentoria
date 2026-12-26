@@ -669,7 +669,7 @@ export function Vitrine({ config, conteudo }: Props) {
     <>
       <a
         href="#conteudo"
-        className="sr-only z-50 rounded-btn bg-ink px-4 py-2 text-surface focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-btn bg-ink px-4 py-2 text-surface focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-2"
       >
         Pular para o conteúdo
       </a>
