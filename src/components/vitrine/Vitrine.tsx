@@ -13,6 +13,7 @@ import {
   type ConteudoVitrine,
 } from "@/lib/vitrine/conteudo";
 import { CenaDaConversa, CenaDaSessao } from "./Ilustracoes";
+import { MenuCelular } from "./MenuCelular";
 
 /**
  * Página de vitrine da plataforma, aberta a quem não entrou.
@@ -126,34 +127,7 @@ function Cabecalho({ nome }: { nome: string }) {
             Começar
           </Botao>
 
-          {/* No celular, o menu é um <details>: abre e fecha sem JavaScript e pelo teclado. */}
-          <details className="group relative lg:hidden">
-            <summary
-              className={`grid h-10 w-10 cursor-pointer list-none place-items-center rounded-btn border border-line2 bg-surface text-ink [&::-webkit-details-marker]:hidden ${FOCO}`}
-              aria-label="Abrir o menu"
-            >
-              <Icone nome="menu" tamanho={18} />
-            </summary>
-            <nav
-              aria-label="Seções da página"
-              className="absolute right-0 mt-2 w-60 rounded-card border border-line2 bg-surface p-2 shadow-[0_18px_40px_-20px_rgba(21,33,49,0.4)]"
-            >
-              <ul className="text-[15px]">
-                {NAV.map((item) => (
-                  <li key={item.href}>
-                    <a href={item.href} className={`block rounded-[8px] px-3 py-2.5 text-ink hover:bg-blush ${FOCO}`}>
-                      {item.rotulo}
-                    </a>
-                  </li>
-                ))}
-                <li className="mt-1 border-t border-line pt-1">
-                  <Link href="/entrar" className={`block rounded-[8px] px-3 py-2.5 font-semibold text-accent hover:bg-blush ${FOCO}`}>
-                    Entrar
-                  </Link>
-                </li>
-              </ul>
-            </nav>
-          </details>
+          <MenuCelular itens={NAV} />
         </div>
       </div>
     </header>
@@ -166,7 +140,7 @@ function Hero({ nome, config }: { nome: string; config: AppConfig }) {
       <div className={`${CONTAINER} grid items-center gap-14 pt-12 pb-20 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-24 lg:pb-28`}>
         <div>
           <p className="font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-stone">
-            Mentoria 1:1 · 30 minutos · por vídeo
+            Sessões 1:1 · 30 minutos · por vídeo
           </p>
           <h1
             id="titulo"
@@ -212,14 +186,10 @@ function Hero({ nome, config }: { nome: string; config: AppConfig }) {
 
 function Item({ icone, titulo, children }: { icone: NomeIcone; titulo: string; children: ReactNode }) {
   return (
-    <li className="flex gap-4">
-      <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-accent-10 text-accent">
-        <Icone nome={icone} tamanho={17} />
-      </span>
-      <div>
-        <p className="font-semibold text-ink">{titulo}</p>
-        <p className="mt-1 text-[14.5px] leading-relaxed text-stone-dark">{children}</p>
-      </div>
+    <li className="grid grid-cols-[20px_1fr] gap-x-3.5 border-t border-line pt-4">
+      <Icone nome={icone} tamanho={18} className="mt-[3px] text-accent" />
+      <p className="font-semibold text-ink">{titulo}</p>
+      <p className="col-start-2 mt-1 text-[14.5px] leading-relaxed text-stone-dark">{children}</p>
     </li>
   );
 }
@@ -235,7 +205,7 @@ function DoisCaminhos({ config, conteudo }: Props) {
           <h2 className="mt-5 text-[clamp(2.1rem,4vw,3.1rem)] text-ink">
             Desenvolvimento que o colaborador escolhe, e o RH acompanha.
           </h2>
-          <ul className="mt-9 space-y-6">
+          <ul className="mt-9 space-y-5">
             <Item icone="building" titulo="Um bloco de fichas para o time">
               A empresa contrata as fichas e o RH distribui entre as pessoas que escolher.
             </Item>
@@ -260,7 +230,7 @@ function DoisCaminhos({ config, conteudo }: Props) {
           <h2 className="mt-5 text-[clamp(2.1rem,4vw,3.1rem)] text-ink">
             Sua mentoria, no seu ritmo, sem depender da empresa.
           </h2>
-          <ul className="mt-9 space-y-6">
+          <ul className="mt-9 space-y-5">
             <Item icone="user-plus" titulo="Conta própria">
               Você se cadastra, confirma o e-mail e a equipe libera o seu acesso.
             </Item>
@@ -313,7 +283,7 @@ function ComoFunciona({ config }: { config: AppConfig }) {
               Como funciona
             </Rotulo>
             <h2 id="titulo-como" className="mt-5 text-[clamp(2.3rem,4.6vw,3.6rem)] text-surface">
-              Quatro passos, nenhum formulário a mais.
+              Da ficha à conversa, em quatro passos.
             </h2>
           </div>
           <p className="max-w-[32rem] text-[16px] leading-relaxed text-night-text/80 lg:justify-self-end">
@@ -325,8 +295,8 @@ function ComoFunciona({ config }: { config: AppConfig }) {
         <ol className="mt-14 grid gap-px overflow-hidden rounded-card bg-night-text/15 sm:grid-cols-2 lg:grid-cols-4">
           {passos.map((passo, i) => (
             <li key={passo.titulo} className="bg-ink-night p-6 lg:p-7">
-              <span className="font-mono text-[13px] text-accent-line">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-8 text-[26px] leading-[1.05] text-surface">{passo.titulo}</h3>
+              <span className="font-display text-[44px] leading-none font-bold text-accent-line">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-6 text-[26px] leading-[1.05] text-surface">{passo.titulo}</h3>
               <p className="mt-3 text-[14.5px] leading-relaxed text-night-text/75">{passo.texto}</p>
             </li>
           ))}
@@ -442,7 +412,7 @@ function Depois() {
           <h2 id="titulo-depois" className="mt-5 text-[clamp(2.1rem,4vw,3.1rem)] text-ink">
             A conversa não termina quando a sala fecha.
           </h2>
-          <ul className="mt-9 space-y-6">
+          <ul className="mt-9 space-y-5">
             <Item icone="conversa" titulo="Conversa com o Parceiro">
               Depois de uma sessão confirmada, vocês trocam mensagens pela plataforma.
             </Item>
@@ -521,7 +491,7 @@ function Pacotes({ config, conteudo }: Props) {
               >
                 {destaque && (
                   <span className="absolute -top-3 left-7 rounded-chip bg-accent px-2.5 py-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.1em] text-on-accent">
-                    O mais escolhido para começar
+                    Sugestão para começar
                   </span>
                 )}
                 <div className="flex items-start justify-between gap-4">

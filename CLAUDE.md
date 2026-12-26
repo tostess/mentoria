@@ -670,6 +670,17 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 
 ## Decisões tomadas
 
+- **Vitrine pública em `/conheca`** (26/12/2026, pedido do João: "LP de vitrine para a plataforma").
+  Rota aberta com ou sem sessão (`OPEN_PREFIXES`), fora das cascas, no tema padrão mesmo para quem
+  está logado (a vitrine é da plataforma, não da empresa de quem abriu o link). Preços, validade e
+  prazos vêm de `app_config` (`individual_packages`, `individual_policy`, `ficha_policy`,
+  `limits`) — a vitrine nunca discorda da compra. O que a operadora ainda decide (nome, contato
+  comercial, confirmação dos preços) mora em `lib/vitrine/conteudo.ts`; `rascunho: true` mostra a
+  faixa de prévia, marca o pendente e tira a página dos buscadores. Ilustrações são recortes da
+  interface desenhados com tokens, sem captura de tela (nenhum dado real numa página pública).
+  Sem depoimento, número ou cliente inventado. A raiz `/` continua mandando para `/entrar` até a
+  decisão de trocar.
+
 - **Resumo da sessão anterior** (17/12/2026, pedido do João por voz: "é importante que quem for ser
   mentorado queira enviar esse resumo ou não para o próximo mentor"). Tabela `session_summaries`, uma
   por sessão, do Profissional (`session_summaries_do_profissional`): o que ficou combinado e o que ele

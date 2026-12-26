@@ -25,7 +25,7 @@ export function CenaDaSessao() {
     <div
       role="img"
       aria-label="Exemplo da tela: uma sessão de 30 minutos confirmada com uma Parceira de Desenvolvimento, paga com uma ficha, e um plano de ação com dois de três passos feitos."
-      className="relative mx-auto w-full max-w-[460px] pb-28 sm:pb-24"
+      className="relative mx-auto w-full max-w-[460px]"
     >
       {/* sessão confirmada */}
       <Cartao className="relative z-10 p-5 sm:p-6">
@@ -59,7 +59,7 @@ export function CenaDaSessao() {
       </Cartao>
 
       {/* plano de ação, por baixo e deslocado */}
-      <Cartao className="absolute right-0 bottom-0 z-20 w-[78%] p-4 sm:-right-6 sm:w-[72%]">
+      <Cartao className="relative z-20 -mt-4 ml-auto w-[86%] p-4 sm:-mr-6 sm:w-[72%]">
         <p className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-stone">
           <Icone nome="plano" tamanho={13} />
           Plano de ação
