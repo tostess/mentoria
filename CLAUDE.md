@@ -9,7 +9,8 @@ Plataforma de mentoria com **dois canais de entrada** (diretriz de 01/10/2026):
 - **Profissional avulso (pessoa física).** Quem busca mentoria por conta própria, sem empresa por
   trás, tem conta própria e obtém as próprias fichas.
 
-Cada ficha vale uma sessão 1:1 de 30 minutos, por vídeo, dentro da plataforma.
+Cada ficha vale uma sessão 1:1 de 1 hora, por vídeo, dentro da plataforma. (Era 30 minutos até
+26/12/2026; ver "Decisões".)
 
 Os **Parceiros de Desenvolvimento** são curados e convidados pela operadora da plataforma e atendem
 profissionais de todas as empresas contratantes e os avulsos — todos eles, inclusive os
@@ -387,7 +388,7 @@ create table bookings (
   professional_id       uuid not null references profiles(id),
   start_at              timestamptz not null,
   end_at                timestamptz not null,
-  duration_min          int not null default 30,
+  duration_min          int not null default 60,   -- 30 até 26/12/2026
   extended_by           int not null default 0,
   price_fichas          int not null default 1,
   status                booking_status not null default 'pending',
@@ -482,7 +483,7 @@ RLS habilitado em **todas** as tabelas. Princípios das policies:
 | `default_allocation_per_user` | 2 por mês |
 | `expires` | **false** — fichas acumulam |
 | `max_balance` | 6 |
-| `price_30` | 1 |
+| `price_30` | 1 — preço da sessão (1 hora desde 26/12/2026; a chave guarda o nome antigo) |
 | `cancel_window_hours` | 12 |
 | `partner_no_show_bonus` | 1 |
 | `gift_quota_monthly` | 3, não acumula; 1 por sessão |
@@ -744,7 +745,13 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   entre empresas concorrentes, constraints garantem o livro-caixa, relatório vira query.
 - Parceiros pertencem à plataforma; Profissionais pertencem a uma conta — de empresa ou pessoal.
 - RH vê utilização agregada, nunca conteúdo nem par profissional↔Parceiro.
-- Sessão de 30 minutos apenas no lançamento.
+- ~~Sessão de 30 minutos apenas no lançamento.~~ **Sessão de 1 hora, uma duração só (26/12/2026,
+  decisão do João).** `DURACAO_DA_SESSAO_MIN` = 60 e o passo da grade acompanha; 1 ficha continua
+  valendo 1 sessão, agora de 1 hora. Reserva já marcada guarda a própria duração (`end_at`,
+  `duration_min`) e não muda; sala, presença, fechamento e lembretes leem de `end_at`, então seguem
+  sozinhos. Faixa da grade e horário extra precisam ter pelo menos 1 hora. A sala de teste continua
+  de 30 minutos (é para testar a chamada, não é sessão). Custo: o vídeo do Daily é cobrado por
+  minuto de participante, então cada sessão gasta o dobro.
 - Fichas acumulam e não expiram; subutilização é combatida por aviso e medida. **Exceção de
   01/10/2026:** ficha comprada pelo avulso vale 12 meses — pacote pré-pago com validade limita o
   passivo de ficha vendida e não usada.
@@ -868,10 +875,11 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   `prepare`). São três ambientes e o teste só visita um. Quando o modo de falha vive fora do
   alcance do Vitest — como o `tx.json()` — o que impede a volta é teste estático sobre o
   código-fonte, na mesma linha do que já guarda a invariante 5 e o vocabulário.
-- **A grade do motor é de 30 em 30 minutos; o descanso é conferido contra o que já está marcado.**
-  A alternativa — espaçar os candidatos por duração mais buffer — produziria horários fixos de 45 em
-  45 e desperdiçaria a agenda. Do jeito escolhido, a faixa das 9h às 12h oferece seis horários, e é
-  a reserva de um deles que apaga os vizinhos. O passo é parâmetro, e o default é a duração.
+- **A grade do motor anda no passo da duração (de hora em hora desde 26/12/2026; era de 30 em 30);
+  o descanso é conferido contra o que já está marcado.** A alternativa — espaçar os candidatos por
+  duração mais buffer — produziria horários fixos de 1h15 em 1h15 e desperdiçaria a agenda. Do jeito
+  escolhido, a faixa das 9h às 12h oferece três horários (9h, 10h, 11h), e é a reserva de um deles
+  que apaga os vizinhos. O passo é parâmetro, e o default é a duração.
 - **A semana do teto vai de domingo a sábado.** `partner_rules.weekday` usa 0 para domingo, que é a
   convenção do `dow` do Postgres e do calendário brasileiro. Contar `max_per_week` numa fronteira e
   escrever a regra em outra faria "4 sessões por semana" significar duas coisas diferentes na mesma
@@ -1055,8 +1063,8 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 
 - **A sala fecha sozinha em `end_at` + 5 min.** Sem extensão, a hora do fim é conhecida quando a sala
   nasce, e o `eject_at_room_exp` do Daily expulsa no segundo exato (medido no spike). Não há cron de
-  encerramento nem chamada a `/eject`. Os 5 min são tolerância de fala, não de sessão: uma de 30 não
-  vira 45. O aviso "a reunião terminará em" do Prebuilt aparece nos últimos 5 min antes do `exp` —
+  encerramento nem chamada a `/eject`. Os 5 min são tolerância de fala, não de sessão: uma de 1 hora não
+  vira 1h15. O aviso "a reunião terminará em" do Prebuilt aparece nos últimos 5 min antes do `exp` —
   isto é, exatamente em `end_at`. `session_grace_minutes` (15) continua sendo só quando o fechamento
   decide o status.
 - **Presença vem de `/meetings`, lida no fechamento, não de webhook.** `close-sessions` pergunta ao

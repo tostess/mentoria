@@ -13,7 +13,7 @@ import type {
  * de horários que o Profissional pode escolher.
  *
  * Invariante 14: todo horário exibido em qualquer tela vem daqui. Nenhuma tela
- * soma 30 minutos por conta própria.
+ * soma a duração da sessão por conta própria.
  *
  * Luxon entra porque converter "9h no fuso do Parceiro" em instante é o ponto
  * inteiro da invariante 2, e essa conta é errada de três jeitos diferentes se

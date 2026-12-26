@@ -6,6 +6,8 @@ import { CONTROLE, CONTROLE_MONO, Field, FieldRow } from "@/components/ui/Field"
 import { FormFeedback } from "@/components/ui/FormFeedback";
 import { salvarPerfilAcao } from "@/lib/parceiro/acoes";
 import { FORM_INICIAL } from "@/lib/forms";
+import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
+import { duracaoPorExtenso } from "@/lib/formato";
 import { SENIORIDADES } from "@/lib/parceiro/senioridades";
 import type { PerfilDoParceiro } from "@/lib/parceiro/dados";
 
@@ -62,7 +64,7 @@ export function PerfilForm({
       <Field
         htmlFor="bio"
         label="Apresentação"
-        hint="Como você trabalha numa sessão de 30 minutos."
+        hint={`Como você trabalha numa sessão de ${duracaoPorExtenso(DURACAO_DA_SESSAO_MIN)}.`}
       >
         <textarea
           id="bio"

@@ -21,13 +21,16 @@ import type { AppConfig } from "./app-config";
 /**
  * Duração da sessão, em minutos.
  *
- * Constante e não configuração: "Sessão de 30 minutos apenas no lançamento" é
- * decisão de produto, e `bookings.duration_min` tem o mesmo 30 como default.
+ * Constante e não configuração: a sessão tem uma duração só, e isso é decisão
+ * de produto. Era 30 minutos no lançamento; passou a 1 hora em 26/12/2026, por
+ * decisão do João. `bookings.duration_min` tem o mesmo 60 como default (migração
+ * `sessao_de_1_hora`). Sessão já marcada guarda a própria duração na reserva
+ * (`end_at`, `duration_min`) e não muda quando esta constante muda.
  * Quando houver mais de uma duração, ela entra em `app_config` e esta constante
  * morre — não antes, para não haver um número configurável que ninguém
  * configura.
  */
-export const DURACAO_DA_SESSAO_MIN = 30;
+export const DURACAO_DA_SESSAO_MIN = 60;
 
 /**
  * De quanto em quanto tempo um horário pode começar dentro da mesma faixa.

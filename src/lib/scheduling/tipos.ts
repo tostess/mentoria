@@ -83,7 +83,7 @@ export type Limites = {
   horizonteDias: number;
   /** Antecedência mínima entre agora e o começo da sessão. */
   avisoMinimoHoras: number;
-  /** Duração da sessão. 30 no lançamento. */
+  /** Duração da sessão. 60 desde 26/12/2026 (era 30 no lançamento). */
   duracaoMin: number;
   /**
    * De quanto em quanto tempo um horário pode começar dentro da mesma faixa.

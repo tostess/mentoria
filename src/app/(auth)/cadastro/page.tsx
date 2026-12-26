@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { loadAppConfig } from "@/lib/config/load";
 import { hasSupabasePublicEnv } from "@/lib/env";
-import { reais } from "@/lib/formato";
+import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
+import { duracaoPorExtenso, reais } from "@/lib/formato";
 import { cap } from "@/lib/terms";
 import { CadastroForm } from "./CadastroForm";
 
@@ -49,7 +50,7 @@ export default async function Page() {
         <h1 className="text-[33px]">Criar {conta}</h1>
         <p className="mt-1 text-[13px] leading-[1.5] text-stone">
           Para quem busca mentoria por conta própria, sem empresa por trás. Cada {t.ficha} vale uma{" "}
-          {t.session} de 30 minutos com um {t.partnerLong}
+          {t.session} de {duracaoPorExtenso(DURACAO_DA_SESSAO_MIN)} com um {t.partnerLong}
           {menorPreco === null ? "." : `, e os pacotes começam em ${reais(menorPreco)}.`}
         </p>
 

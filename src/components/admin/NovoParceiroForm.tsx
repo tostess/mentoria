@@ -6,6 +6,8 @@ import { CONTROLE, CONTROLE_MONO, Field, FieldRow } from "@/components/ui/Field"
 import { FormFeedback } from "@/components/ui/FormFeedback";
 import { criarParceiroAcao } from "@/lib/admin/acoes";
 import { FORM_INICIAL } from "@/lib/forms";
+import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
+import { duracaoPorExtenso } from "@/lib/formato";
 
 /**
  * Invariante 8: o Parceiro não se autocadastra. No piloto ele entra por aqui —
@@ -108,7 +110,7 @@ export function NovoParceiroForm({ termoParceiro }: { termoParceiro: string }) {
           maxLength={2000}
           disabled={enviando}
           className={`${CONTROLE} resize-y`}
-          placeholder="Como você trabalha numa sessão de 30 minutos."
+          placeholder={`Como você trabalha numa sessão de ${duracaoPorExtenso(DURACAO_DA_SESSAO_MIN)}.`}
         />
       </Field>
 

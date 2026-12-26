@@ -23,6 +23,8 @@ import {
 import { useTerms } from "@/components/config/TermsProvider";
 import { navFor, shellLabel, type Shell } from "@/lib/roles";
 import { cap, countFichas } from "@/lib/terms";
+import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
+import { duracaoPorExtenso } from "@/lib/formato";
 import { DEFAULT_THEME, normalizeHex, resolveTheme } from "@/lib/theme";
 
 const PRESETS: { name: string; hex: string }[] = [
@@ -197,7 +199,7 @@ export function DesignGallery() {
           <Row>
             <Price fichas={1} />
             <Price fichas={2} />
-            <span className="text-[13px] text-[#8E7C86]">{countFichas(1, terms)} por sessão de 30 min</span>
+            <span className="text-[13px] text-[#8E7C86]">{countFichas(1, terms)} por sessão de {duracaoPorExtenso(DURACAO_DA_SESSAO_MIN)}</span>
           </Row>
         </Section>
 
@@ -205,11 +207,11 @@ export function DesignGallery() {
           <div className="grid gap-4 md:grid-cols-3">
             <Rail
               day="Seg 14"
-              slots={[{ label: "09:00" }, { label: "09:30", taken: true }, { label: "14:00" }]}
+              slots={[{ label: "09:00" }, { label: "10:00", taken: true }, { label: "14:00" }]}
             />
             <Rail
               day="Qua 16"
-              slots={[{ label: "08:00" }, { label: "08:30" }, { label: "19:00" }, { label: "19:30" }]}
+              slots={[{ label: "08:00" }, { label: "09:00" }, { label: "19:00" }, { label: "20:00" }]}
             />
             <Rail day="Sex 18" slots={[{ label: "17:00", taken: true }]} />
           </div>
