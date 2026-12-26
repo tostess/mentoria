@@ -33,7 +33,7 @@ function Rotulo({ indice, children, claro = false }: { indice: string; children:
   return (
     <p
       className={`flex items-center gap-3 font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] ${
-        claro ? "text-night-text/70" : "text-stone"
+        claro ? "text-night-text/70" : "text-stone-dark"
       }`}
     >
       <span className={claro ? "text-night-text" : "text-accent"}>{indice}</span>
@@ -139,7 +139,7 @@ function Hero({ nome, config }: { nome: string; config: AppConfig }) {
     <section aria-labelledby="titulo" className="overflow-hidden">
       <div className={`${CONTAINER} grid items-center gap-14 pt-12 pb-20 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-24 lg:pb-28`}>
         <div>
-          <p className="font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-stone">
+          <p className="font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-stone-dark">
             Sessões 1:1 · 30 minutos · por vídeo
           </p>
           <h1
@@ -376,7 +376,7 @@ function Parceiros({ conteudo }: { conteudo: ConteudoVitrine }) {
         </div>
 
         <div className="self-center rounded-card border border-line2 bg-surface p-6 sm:p-8">
-          <p className="font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-stone">
+          <p className="font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-stone-dark">
             Antes de escolher, você vê
           </p>
           <ul className="mt-6 divide-y divide-line">
@@ -507,7 +507,7 @@ function Pacotes({ config, conteudo }: Props) {
                 <p className="mt-6 font-display text-[52px] leading-none font-bold tracking-[-0.02em] text-ink">
                   {precoDoPacote(p)}
                 </p>
-                <p className="mt-2 text-[13.5px] text-stone">{condicao(p)}</p>
+                <p className="mt-2 text-[13.5px] text-stone-dark">{condicao(p)}</p>
                 <p className="mt-5 border-t border-line pt-4 font-mono text-[12.5px] text-stone-dark">
                   {precoPorSessao(p)} por conversa · vale {validadeMeses} meses
                 </p>
@@ -521,7 +521,7 @@ function Pacotes({ config, conteudo }: Props) {
           })}
         </ul>
 
-        <p className="mt-8 max-w-[44rem] text-[13.5px] leading-relaxed text-stone">
+        <p className="mt-8 max-w-[44rem] text-[13.5px] leading-relaxed text-stone-dark">
           As fichas compradas valem {validadeMeses} meses a partir do pagamento. Se você desistir em até{" "}
           {arrependimentoDias} dias sem ter usado nenhuma ficha do pacote, devolvemos o valor. Empresas
           contratam blocos de fichas sob medida.
@@ -585,7 +585,7 @@ function Duvidas({ config }: { config: AppConfig }) {
                 className={`flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16.5px] font-semibold text-ink [&::-webkit-details-marker]:hidden ${FOCO}`}
               >
                 {q.p}
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line2 text-stone transition-transform duration-150 group-open:rotate-45">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line2 text-stone-dark transition-transform duration-150 group-open:rotate-45">
                   <Icone nome="plus" tamanho={14} />
                 </span>
               </summary>
@@ -636,7 +636,7 @@ function Rodape({ nome, config }: { nome: string; config: AppConfig }) {
   const { termsUrl, privacyUrl } = config.legal;
   return (
     <footer className="border-t border-line">
-      <div className={`${CONTAINER} flex flex-col gap-6 py-10 text-[13.5px] text-stone sm:flex-row sm:items-center sm:justify-between`}>
+      <div className={`${CONTAINER} flex flex-col gap-6 py-10 text-[13.5px] text-stone-dark sm:flex-row sm:items-center sm:justify-between`}>
         <Marca nome={nome} />
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
           <li>
