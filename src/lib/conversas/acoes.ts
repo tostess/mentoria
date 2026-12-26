@@ -1,8 +1,11 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { requireRole } from "@/lib/auth/session";
 import { falha, id, sucesso, texto, validando, type FormState } from "@/lib/forms";
+import { avisarEmSegundoPlano } from "@/lib/email/segundo-plano";
+import { avisarMensagemNova } from "@/lib/email/avisos";
 import { createClient } from "@/lib/supabase/server";
 import { LIMITE_DA_MENSAGEM } from "./limites";
 
@@ -40,6 +43,10 @@ export async function enviarMensagemAcao(_anterior: FormState, form: FormData): 
       }
       throw new Error(`enviar mensagem: ${error.message}`);
     }
+
+    // B5: o aviso por e-mail sai depois da resposta; falhar nele não desfaz a mensagem.
+    const remetenteId = sessao.userId;
+    after(() => avisarEmSegundoPlano("mensagem_nova", () => avisarMensagemNova({ remetenteId, destinatarioId: para })));
 
     refresh();
     return sucesso("Mensagem enviada.");

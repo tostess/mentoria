@@ -162,6 +162,8 @@ export async function pedidoPendenteDoLogin(userId: string): Promise<boolean> {
 
 export type ResultadoDaAprovacao = {
   aprovados: string[];
+  /** O login de cada aprovado, na mesma ordem — para o aviso por e-mail (B1). */
+  contas: string[];
   /** A frase de cada pedido que não passou — já com o nome, quando se sabe. */
   falhas: string[];
 };
@@ -174,12 +176,13 @@ export type ResultadoDaAprovacao = {
  * Sequencial: a conexão de runtime é `max: 1`.
  */
 export async function aprovarPedidos(ids: readonly string[], ator: Ator): Promise<ResultadoDaAprovacao> {
-  const resultado: ResultadoDaAprovacao = { aprovados: [], falhas: [] };
+  const resultado: ResultadoDaAprovacao = { aprovados: [], contas: [], falhas: [] };
 
   for (const id of ids) {
     try {
-      const { nome } = await getSql().begin((tx) => aprovacaoNaTransacao(tx, id, ator));
+      const { nome, userId } = await getSql().begin((tx) => aprovacaoNaTransacao(tx, id, ator));
       resultado.aprovados.push(nome);
+      resultado.contas.push(userId);
     } catch (erro) {
       if (
         erro instanceof EmailNaoConfirmado ||
@@ -203,10 +206,14 @@ export async function aprovarPedidos(ids: readonly string[], ator: Ator): Promis
  * porquê estão em `recusaNaTransacao`. Falhar ao apagar o login não desfaz a
  * recusa; a rodada diária (`limparRecusados`) tenta de novo.
  */
-export async function recusarPedido(id: string, ator: Ator, motivo: string | null): Promise<string> {
-  const { userId, nome } = await getSql().begin((tx) => recusaNaTransacao(tx, id, ator, motivo));
+export async function recusarPedido(
+  id: string,
+  ator: Ator,
+  motivo: string | null,
+): Promise<{ nome: string; email: string | null }> {
+  const { userId, nome, email } = await getSql().begin((tx) => recusaNaTransacao(tx, id, ator, motivo));
   if (userId !== null) await apagarLogin(userId);
-  return nome;
+  return { nome, email };
 }
 
 async function apagarLogin(userId: string): Promise<boolean> {
