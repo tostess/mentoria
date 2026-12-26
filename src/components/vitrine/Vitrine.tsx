@@ -140,13 +140,13 @@ function Hero({ nome, config }: { nome: string; config: AppConfig }) {
       <div className={`${CONTAINER} grid items-center gap-14 pt-12 pb-20 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pt-24 lg:pb-28`}>
         <div>
           <p className="font-mono text-[11.5px] font-medium uppercase tracking-[0.14em] text-stone-dark">
-            Sessões 1:1 · 30 minutos · por vídeo
+            Sessões 1:1 · 1 hora · por vídeo
           </p>
           <h1
             id="titulo"
             className="mt-5 text-[clamp(2.9rem,7.2vw,5.4rem)] leading-[0.92] tracking-[-0.02em] text-ink"
           >
-            Meia hora com quem já passou por <span className="text-accent">onde você quer chegar.</span>
+            Uma hora com quem já passou por <span className="text-accent">onde você quer chegar.</span>
           </h1>
           <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-stone-dark">
             {nome} conecta profissionais a Parceiros de Desenvolvimento escolhidos a dedo, em conversas
@@ -259,7 +259,7 @@ function ComoFunciona({ config }: { config: AppConfig }) {
   const passos = [
     {
       titulo: "Fichas na carteira",
-      texto: "Cada ficha vale uma conversa de 30 minutos. Elas chegam pela sua empresa ou pelo pacote que você compra.",
+      texto: "Cada ficha vale uma conversa de 1 hora. Elas chegam pela sua empresa ou pelo pacote que você compra.",
     },
     {
       titulo: "Escolha com quem conversar",
@@ -331,7 +331,7 @@ function AFicha({ config }: { config: AppConfig }) {
           <div className="mt-8 flex items-center gap-4">
             <Ficha size="xl" />
             <span aria-hidden className="font-display text-[40px] leading-none font-bold text-gold-deep">=</span>
-            <span className="font-display text-[40px] leading-none font-bold text-gold-deep">30 min</span>
+            <span className="font-display text-[40px] leading-none font-bold text-gold-deep">1 hora</span>
           </div>
           <h2 id="titulo-ficha" className="mt-8 text-[clamp(2.1rem,4vw,3.1rem)] text-ink">
             Uma ficha, uma conversa. Justo para os dois lados.
@@ -542,7 +542,7 @@ function Duvidas({ config }: { config: AppConfig }) {
     },
     {
       p: "Quanto dura uma sessão?",
-      r: "30 minutos. A sala abre 10 minutos antes do horário marcado.",
+      r: "1 hora. A sala abre 10 minutos antes do horário marcado.",
     },
     {
       p: "Com quanta antecedência eu marco?",

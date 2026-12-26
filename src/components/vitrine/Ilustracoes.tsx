@@ -24,7 +24,7 @@ export function CenaDaSessao() {
   return (
     <div
       role="img"
-      aria-label="Exemplo da tela: uma sessão de 30 minutos confirmada com uma Parceira de Desenvolvimento, paga com uma ficha, e um plano de ação com dois de três passos feitos."
+      aria-label="Exemplo da tela: uma sessão de 1 hora confirmada com uma Parceira de Desenvolvimento, paga com uma ficha, e um plano de ação com dois de três passos feitos."
       className="relative mx-auto w-full max-w-[460px]"
     >
       {/* sessão confirmada */}
@@ -34,7 +34,7 @@ export function CenaDaSessao() {
             <Icone nome="check" tamanho={12} />
             Confirmada
           </span>
-          <span className="font-mono text-[12px] text-stone">qui · 14:00–14:30</span>
+          <span className="font-mono text-[12px] text-stone">qui · 14:00–15:00</span>
         </div>
 
         <div className="mt-5 flex items-center gap-3.5">

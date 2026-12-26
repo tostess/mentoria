@@ -6,7 +6,7 @@ import { DEFAULT_THEME, variaveisDoTema } from "@/lib/theme";
 import { VITRINE } from "@/lib/vitrine/conteudo";
 
 const DESCRICAO =
-  "Mentoria 1:1 de 30 minutos por vídeo com Parceiros de Desenvolvimento escolhidos a dedo. Para empresas e para quem quer crescer por conta própria.";
+  "Mentoria 1:1 de 1 hora por vídeo com Parceiros de Desenvolvimento escolhidos a dedo. Para empresas e para quem quer crescer por conta própria.";
 
 export const metadata: Metadata = {
   title: { absolute: `${VITRINE.nome} · Mentoria 1:1 com Parceiros de Desenvolvimento` },
