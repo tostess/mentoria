@@ -8,6 +8,7 @@ import {
   diaDaSemanaLongo,
   diaDoContrato,
   diaDoMes,
+  duracaoPorExtenso,
   hora,
   humanizar,
   intervalo,
@@ -145,5 +146,14 @@ describe("dinheiro", () => {
   it("parcelamento diz à vista ou o teto sem juros", () => {
     expect(parcelamento(1)).toBe("à vista");
     expect(parcelamento(3)).toBe("até 3× sem juros");
+  });
+});
+
+describe("duracaoPorExtenso", () => {
+  it("escreve a duração da sessão como a tela fala", () => {
+    expect(duracaoPorExtenso(60)).toBe("1 hora");
+    expect(duracaoPorExtenso(120)).toBe("2 horas");
+    expect(duracaoPorExtenso(90)).toBe("1h30");
+    expect(duracaoPorExtenso(30)).toBe("30 minutos");
   });
 });

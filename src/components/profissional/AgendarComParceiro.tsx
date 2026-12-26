@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Ficha, FichaStack } from "@/components/ui/Ficha";
 import { Icone } from "@/components/ui/Icone";
+import { duracaoPorExtenso } from "@/lib/formato";
 import { cap } from "@/lib/terms";
 
 export type HorarioOferecido = { inicio: string; hora: string; fim: string };
@@ -232,7 +233,7 @@ export function AgendarComParceiro(props: Props) {
     cartao = (
       <Card title="Agendar">
         <p className="text-[12.5px] leading-[1.5] text-stone">
-          Escolha um horário. A {t.sessao} dura {props.duracaoMin} minutos e custa{" "}
+          Escolha um horário. A {t.sessao} dura {duracaoPorExtenso(props.duracaoMin)} e custa{" "}
           <b className="text-ink">{fichas(props.preco, t)}</b>.
         </p>
         {estado.fase === "recusado" && <Erro texto={estado.erro} />}

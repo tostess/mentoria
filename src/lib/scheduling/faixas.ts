@@ -41,7 +41,7 @@ export function aoDia(faixa: Faixa): Faixa | null {
  * Ordena e funde o que se sobrepõe **ou se encosta**.
  *
  * Fundir vizinhas é o ponto: 9h–12h mais 12h–15h tem de virar 9h–15h, senão
- * uma sessão de 30 minutos às 11h45 seria recusada por atravessar uma fronteira
+ * uma sessão de 1 hora às 11h30 seria recusada por atravessar uma fronteira
  * que só existe no jeito como o Parceiro digitou a disponibilidade.
  */
 export function normalizar(faixas: readonly Faixa[]): Faixa[] {

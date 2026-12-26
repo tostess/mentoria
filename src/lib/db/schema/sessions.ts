@@ -43,7 +43,7 @@ export const bookings = pgTable(
       .references(() => profiles.id),
     startAt: timestamp("start_at", { withTimezone: true }).notNull(),
     endAt: timestamp("end_at", { withTimezone: true }).notNull(),
-    durationMin: integer("duration_min").notNull().default(30),
+    durationMin: integer("duration_min").notNull().default(60),
     priceFichas: integer("price_fichas").notNull().default(1),
     status: bookingStatus("status").notNull().default("pending"),
     /** Invariante 18: presença é derivada da sala; o Parceiro só corrige. */

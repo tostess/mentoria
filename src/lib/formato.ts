@@ -102,6 +102,15 @@ export function parcelamento(parcelas: number): string {
 
 export { humanizar } from "./humanizar";
 
+/** 60 → `1 hora`, 90 → `1h30`, 30 → `30 minutos`, 120 → `2 horas`. */
+export function duracaoPorExtenso(minutos: number): string {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (horas === 0) return `${resto} minutos`;
+  if (resto === 0) return horas === 1 ? "1 hora" : `${horas} horas`;
+  return `${horas}h${String(resto).padStart(2, "0")}`;
+}
+
 // ---------------------------------------------------------------- agenda
 //
 // Sessões aparecem no fuso de quem olha (`profiles.timezone`), não no fixo da

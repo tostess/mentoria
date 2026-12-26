@@ -18,6 +18,12 @@ export type FichaPolicy = {
   /** Invariante: fichas acumulam. Ligar isto é decisão de produto, não bug. */
   expires: boolean;
   maxBalance: number;
+  /**
+   * Quantas fichas custa uma sessão. O nome (e a chave `price_30` no banco)
+   * ficou da época da sessão de 30 minutos; desde 26/12/2026 a sessão tem 1
+   * hora e continua custando o que está aqui. Renomear a chave pede migração
+   * de dado em `app_config`, e não vale o risco só pelo nome.
+   */
   price30: number;
   cancelWindowHours: number;
   partnerNoShowBonus: number;

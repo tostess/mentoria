@@ -21,8 +21,8 @@ describe("limitesDoMotor", () => {
     expect(limitesDoMotor(DEFAULT_APP_CONFIG)).toEqual({
       horizonteDias: 14,
       avisoMinimoHoras: 12,
-      duracaoMin: 30,
-      passoMin: 30,
+      duracaoMin: 60,
+      passoMin: 60,
     });
   });
 
@@ -33,9 +33,8 @@ describe("limitesDoMotor", () => {
   });
 
   /**
-   * Duração é constante, não configuração: "sessão de 30 minutos apenas no
-   * lançamento" é decisão de produto, e `bookings.duration_min` tem o mesmo
-   * default. Mexer em `limits` não pode mudá-la por acidente.
+   * Duração é constante, não configuração: a sessão tem uma duração só (1 hora
+   * desde 26/12/2026), e `bookings.duration_min` tem o mesmo default. Mexer em `limits` não pode mudá-la por acidente.
    */
   it("duração e passo não vêm de `limits`", () => {
     const limites = limitesDoMotor(comLimites({ sessionGraceMinutes: 99 }));

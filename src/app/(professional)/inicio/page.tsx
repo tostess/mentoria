@@ -14,7 +14,8 @@ import { requireRole } from "@/lib/auth/session";
 import { deOndeVemAFicha, quemVe } from "@/lib/profissional/conta";
 import { limiteDeResposta, separarAgenda } from "@/lib/bookings/agenda";
 import { loadAppConfig } from "@/lib/config/load";
-import { diaDaSemanaCurto, diaDaSemanaLongo, diaDoMes, diaEHora, hora } from "@/lib/formato";
+import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
+import { diaDaSemanaCurto, diaDaSemanaLongo, diaDoMes, diaEHora, duracaoPorExtenso, hora } from "@/lib/formato";
 import {
   carregarAgendaDoProfissional,
   carregarCarteira,
@@ -103,7 +104,7 @@ export default async function Page() {
             title={`Nenhuma ${t.session} confirmada`}
             description={
               saldo > 0
-                ? `Você tem ${saldo} ${saldo === 1 ? t.ficha : t.fichas}. Cada uma vale uma conversa de 30 minutos com um ${t.partner}.`
+                ? `Você tem ${saldo} ${saldo === 1 ? t.ficha : t.fichas}. Cada uma vale uma conversa de ${duracaoPorExtenso(DURACAO_DA_SESSAO_MIN)} com um ${t.partner}.`
                 : `${deOndeVemAFicha(sessao.tipoDeConta, t)} Com ${t.ficha} na carteira, você marca por aqui.`
             }
             action={

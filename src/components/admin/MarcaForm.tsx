@@ -10,6 +10,8 @@ import { Icone } from "@/components/ui/Icone";
 import { useEnvioSemReset } from "@/components/ui/useEnvioSemReset";
 import { editarMarcaAcao } from "@/lib/admin/acoes";
 import { mergeBranding } from "@/lib/config/app-config";
+import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
+import { duracaoPorExtenso } from "@/lib/formato";
 import { countFichas, type Terms } from "@/lib/terms";
 import type { MarcaDaEmpresa } from "@/lib/marca/operacoes";
 import { ROTULO_DA_COR, avisosDeContraste, problemasDeLeitura } from "@/lib/marca/regras";
@@ -312,7 +314,7 @@ function PreviaDaMarca({ tema, t }: { tema: Theme; t: Terms }) {
                 Confirmada
               </span>
             </div>
-            <p className="mt-1 text-[12px] text-stone">Sexta, 14h00 · 30 minutos</p>
+            <p className="mt-1 text-[12px] text-stone">Sexta, 14h00 · {duracaoPorExtenso(DURACAO_DA_SESSAO_MIN)}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <span className="rounded-[9px] bg-accent px-3 py-1.5 text-[12px] font-semibold text-on-accent">
                 Entrar na sala

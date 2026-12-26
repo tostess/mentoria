@@ -7,7 +7,7 @@ import { Note } from "@/components/ui/Note";
 import { requireRole } from "@/lib/auth/session";
 import { loadAppConfig } from "@/lib/config/load";
 import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
-import { dataHora, dia, quandoRelativo } from "@/lib/formato";
+import { dataHora, dia, duracaoPorExtenso, quandoRelativo } from "@/lib/formato";
 import { fichasUsadas } from "@/lib/ledger/uso";
 import { deOndeVemAFicha, quemVe, regraDaFicha, validadeDaFicha } from "@/lib/profissional/conta";
 import { carregarCarteira, carregarExtrato, carregarValidades } from "@/lib/profissional/dados";
@@ -60,7 +60,7 @@ export default async function Page() {
       <PageHeader
         eyebrow={t.professional}
         title={`Minhas ${t.fichas}`}
-        description={`Cada ${t.ficha} vale uma ${t.session} de ${DURACAO_DA_SESSAO_MIN} minutos com um ${t.partner}.`}
+        description={`Cada ${t.ficha} vale uma ${t.session} de ${duracaoPorExtenso(DURACAO_DA_SESSAO_MIN)} com um ${t.partner}.`}
       />
 
       <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[1fr_1.2fr]">

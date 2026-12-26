@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth/session";
 import { primeiroHorarioDeCada } from "@/lib/bookings";
 import { loadAppConfig } from "@/lib/config/load";
 import { DURACAO_DA_SESSAO_MIN } from "@/lib/config/limites";
-import { diaEHora } from "@/lib/formato";
+import { diaEHora, duracaoPorExtenso } from "@/lib/formato";
 import { carregarFuso, listarParceirosAtivos } from "@/lib/profissional/dados";
 import { countFichas } from "@/lib/terms";
 
@@ -50,7 +50,7 @@ export default async function Page() {
       <PageHeader
         eyebrow={t.professional}
         title={t.partners}
-        description={`Os ${t.partners} atendem profissionais de todas as empresas. Cada ${t.session} dura ${DURACAO_DA_SESSAO_MIN} minutos e custa ${countFichas(config.fichaPolicy.price30, t)}.`}
+        description={`Os ${t.partners} atendem profissionais de todas as empresas. Cada ${t.session} dura ${duracaoPorExtenso(DURACAO_DA_SESSAO_MIN)} e custa ${countFichas(config.fichaPolicy.price30, t)}.`}
       />
       <BuscaDeParceiros
         parceiros={cartoes}

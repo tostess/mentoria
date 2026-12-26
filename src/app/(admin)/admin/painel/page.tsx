@@ -221,7 +221,7 @@ export default async function Page() {
                 <Linha
                   rotulo="Já usadas em sessão"
                   valor={resumo.fichasUsadas}
-                  nota="Viraram sessão de 30 minutos."
+                  nota="Viraram sessão."
                 />
                 <Linha
                   rotulo={cap(t.professionals)}
