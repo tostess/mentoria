@@ -248,3 +248,18 @@ describe("reunioes", () => {
     expect(() => lerReunioes({ error: "x" })).toThrow(ErroDaily);
   });
 });
+
+describe("tempo limite das chamadas", () => {
+  it("desiste de um Daily que não responde, em vez de esperar o limite da função", async () => {
+    // Daily parado: só termina quando o sinal da chamada aborta.
+    const parado: typeof fetch = (_entrada, init) =>
+      new Promise((_resolve, rejeitar) => {
+        init?.signal?.addEventListener("abort", () => rejeitar(init.signal?.reason));
+      });
+    const { reunioes } = clienteDaily({ apiKey: "k", fetch: parado, timeoutMs: 20 });
+
+    const comecou = Date.now();
+    await expect(reunioes("sala")).rejects.toThrow();
+    expect(Date.now() - comecou).toBeLessThan(1_000);
+  });
+});
