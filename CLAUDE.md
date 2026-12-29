@@ -919,7 +919,7 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   responde "already registered"; na troca responde `500 Error updating user`, sem código — medido
   contra o `mentoria-dev`. Reconhecer pelo erro, como a criação faz, produzia mensagem genérica.
 - **Desligar, arquivar e gerar senha nova encerram as sessões da pessoa (29/12/2026).** As linhas de
-  `auth.sessions` saem na mesma transação (`encerrarSessoesNaTransacao`, `lib/pessoas/editar.ts`), e os
+  `auth.sessions` saem na mesma transação (`encerrarSessoesNaTransacao`, `lib/pessoas/sessoes.ts`), e os
   `refresh_tokens` vão em cascata. O token já emitido vale até vencer, porque `getClaims()` confere só a
   assinatura; o que acaba é a renovação.
 - **Cabeçalhos de segurança no `next.config.ts` (29/12/2026).** Nenhum site emoldura o app
