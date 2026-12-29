@@ -81,7 +81,10 @@ export function avaliarAtrasos(contagem: Omit<Atrasos, "ok">): Atrasos {
  * quando o mês anterior teve alguma. Sem a segunda condição, uma plataforma sem
  * empresa ativa ficaria em alarme para sempre.
  */
-export async function lerAtrasos(sql: postgres.Sql, regra: RegraDeAtraso): Promise<Atrasos> {
+export async function lerAtrasos(
+  sql: postgres.Sql | postgres.TransactionSql,
+  regra: RegraDeAtraso,
+): Promise<Atrasos> {
   const c = cortesDeAtraso(regra);
   const [linha] = await sql<
     { sessoes: number; pedidos: number; atual: boolean; anterior: boolean }[]
