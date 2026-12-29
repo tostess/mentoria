@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { LinhaDeFolga } from "./grade";
 import { ehDiaDaSemana } from "./horarios";
@@ -56,8 +57,11 @@ export async function carregarPerfil(userId: string): Promise<PerfilDoParceiro |
 
   // `Promise.all` é seguro aqui: estas consultas vão por HTTP ao PostgREST, não
   // pela conexão Drizzle de `max: 1` que não tolera consulta concorrente.
-  const [perfil, parceiro] = await Promise.all([
-    supabase.from("profiles").select("name, email, photo_url, timezone").eq("id", userId).maybeSingle(),
+  //
+  // O e-mail vem do token da própria sessão: a coluna `profiles.email` não é
+  // legível pelo papel autenticado (migração `privacidade_no_banco`).
+  const [perfil, parceiro, sessao] = await Promise.all([
+    supabase.from("profiles").select("name, photo_url, timezone").eq("id", userId).maybeSingle(),
     supabase
       .from("partners")
       .select(
@@ -65,6 +69,7 @@ export async function carregarPerfil(userId: string): Promise<PerfilDoParceiro |
       )
       .eq("id", userId)
       .maybeSingle(),
+    getSession(),
   ]);
 
   if (perfil.error !== null) throw new Error(`perfil: ${perfil.error.message}`);
@@ -76,7 +81,7 @@ export async function carregarPerfil(userId: string): Promise<PerfilDoParceiro |
 
   return {
     nome: texto(p.name) ?? "",
-    email: texto(p.email) ?? "",
+    email: sessao?.userId === userId ? (sessao.email ?? "") : "",
     foto: texto(p.photo_url),
     fuso: texto(p.timezone) ?? "America/Sao_Paulo",
     headline: texto(q.headline),

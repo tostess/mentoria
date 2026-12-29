@@ -780,6 +780,11 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
   tipo. A comparação é idêntica; perde-se só o erro de digitação pego pelo tipo.
 - **RLS decide linha; privilégio de coluna decide coluna.** `status` de `partners` e `role`/`org_id`
   de `profiles` são protegidos por `revoke update` + `grant update (colunas)`, não por policy.
+  Desde a migração `privacidade_no_banco` (29/12/2026) a **leitura** também: o papel autenticado não
+  lê `email` nem `phone` de `profiles`, nem `contracted_hours_monthly`, `gift_quota_monthly`,
+  `approved_by` e `approved_at` de `partners`. **Coluna nova nessas duas tabelas não fica legível
+  sozinha:** quem a ler pela sessão precisa de `GRANT SELECT ("coluna")` na mesma migração. O
+  próprio e-mail vem do token (`Session.email`).
 - **`org_usage` é view que roda como dona**, ignorando a RLS de `wallet_ledger` de propósito: é o
   que deixa o RH ver o agregado sem nunca ver a linha. O recorte por empresa vive no `where`, via
   `can_read_org()`.

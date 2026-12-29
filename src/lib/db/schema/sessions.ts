@@ -102,11 +102,15 @@ export const briefings = pgTable(
              and (b.professional_id = auth.uid() or b.partner_id = auth.uid())
         )`,
     }),
+    // O briefing é da sessão da própria pessoa (revisão de 26/12/2026): sem
+    // isso, um briefing apontado para a sessão de outro chegava ao Parceiro dela.
     pgPolicy("briefings_write_own", {
       for: "all",
       to: authenticatedRole,
       using: sql`${t.professionalId} = auth.uid()`,
-      withCheck: sql`${t.professionalId} = auth.uid()`,
+      withCheck: sql`${t.professionalId} = auth.uid() and exists (
+        select 1 from bookings b where b.id = ${t.bookingId} and b.professional_id = auth.uid()
+      )`,
     }),
   ],
 );
@@ -170,10 +174,16 @@ export const reviews = pgTable(
       to: authenticatedRole,
       using: sql`${t.professionalId} = auth.uid() or ${t.partnerId} = auth.uid() or ${isStaff()}`,
     }),
+    // Só avalia quem teve a sessão, com aquele Parceiro, e depois de ela
+    // acontecer (revisão de 26/12/2026): antes dava para dar nota a qualquer um.
     pgPolicy("reviews_insert_own", {
       for: "insert",
       to: authenticatedRole,
-      withCheck: sql`${t.professionalId} = auth.uid()`,
+      withCheck: sql`${t.professionalId} = auth.uid() and exists (
+        select 1 from bookings b
+         where b.id = ${t.bookingId} and b.professional_id = auth.uid()
+           and b.partner_id = ${t.partnerId} and b.status = 'done'
+      )`,
     }),
   ],
 );

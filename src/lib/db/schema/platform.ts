@@ -41,10 +41,12 @@ export const reports = pgTable(
       to: authenticatedRole,
       using: sql`${t.reporterId} = auth.uid() or ${isStaff()}`,
     }),
+    // Denúncia nasce aberta: quem denuncia não a marca como resolvida.
     pgPolicy("reports_insert_own", {
       for: "insert",
       to: authenticatedRole,
-      withCheck: sql`${t.reporterId} = auth.uid()`,
+      withCheck: sql`${t.reporterId} = auth.uid() and ${t.status} = 'open'
+        and ${t.resolvedBy} is null and ${t.resolvedAt} is null`,
     }),
   ],
 );

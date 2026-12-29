@@ -483,6 +483,73 @@ run("invariante 9 — isolamento entre empresas concorrentes", () => {
     expect(visto.parceiro).toBe(1);
   });
 
+  it("e-mail e telefone não saem pela API, nem do Parceiro nem do colega", async () => {
+    const r = await inRollback(async (tx) => {
+      const a = await seed(tx);
+      await comoUsuario(tx, { sub: a.professionalId, user_role: "professional", org_id: a.orgId });
+      const tentar = (coluna: "email" | "phone") =>
+        tx
+          .savepoint(async (sp) => {
+            await sp.unsafe(`select ${coluna} from profiles where id = $1`, [a.partnerId]);
+            return "leu";
+          })
+          .catch((erro: { code?: string }) => erro.code ?? "erro");
+      const email = await tentar("email");
+      const telefone = await tentar("phone");
+      const [nome] = await tx<{ name: string }[]>`select name from profiles where id = ${a.partnerId}`;
+      await voltarAoServidor(tx);
+      return { email, telefone, nome: nome?.name ?? null };
+    });
+
+    // 42501: permissão negada para a coluna (migração `privacidade_no_banco`).
+    expect(r).toEqual({ email: "42501", telefone: "42501", nome: "Parceiro Teste" });
+  });
+
+  it("horas contratadas e cota do Parceiro não saem pela API", async () => {
+    const rows = await db!<{ column_name: string }[]>`
+      select column_name
+        from information_schema.column_privileges
+       where grantee = 'authenticated'
+         and table_schema = 'public'
+         and table_name = 'partners'
+         and privilege_type = 'SELECT'`;
+    const colunas = rows.map((r) => r.column_name);
+    expect(colunas).toContain("headline");
+    expect(colunas).not.toContain("contracted_hours_monthly");
+    expect(colunas).not.toContain("gift_quota_monthly");
+    expect(colunas).not.toContain("approved_by");
+  });
+
+  it("só avalia o Parceiro quem teve sessão realizada com ele", async () => {
+    const r = await inRollback(async (tx) => {
+      const a = await seed(tx);
+      const [sessao] = await tx<{ id: string }[]>`
+        insert into bookings (org_id, partner_id, professional_id, start_at, end_at, status)
+        values (${a.orgId}, ${a.partnerId}, ${a.professionalId},
+                '2026-01-05 12:00+00', '2026-01-05 12:30+00', 'confirmed')
+        returning id`;
+      await comoUsuario(tx, { sub: a.professionalId, user_role: "professional", org_id: a.orgId });
+      const avaliar = () =>
+        tx
+          .savepoint(async (sp) => {
+            await sp`
+              insert into reviews (booking_id, professional_id, partner_id, rating)
+              values (${sessao.id}, ${a.professionalId}, ${a.partnerId}, 5)`;
+            return "gravou";
+          })
+          .catch((erro: { code?: string }) => erro.code ?? "erro");
+      const antes = await avaliar();
+      await voltarAoServidor(tx);
+      await tx`update bookings set status = 'done' where id = ${sessao.id}`;
+      await comoUsuario(tx, { sub: a.professionalId, user_role: "professional", org_id: a.orgId });
+      const depois = await avaliar();
+      await voltarAoServidor(tx);
+      return { antes, depois };
+    });
+
+    expect(r).toEqual({ antes: "42501", depois: "gravou" });
+  });
+
   it("a carteira é só do dono, nem para colega da mesma empresa", async () => {
     const n = await inRollback(async (tx) => {
       const { orgId, professionalId } = await seed(tx);
