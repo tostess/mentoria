@@ -142,12 +142,41 @@ export async function editarProfissional(
   );
 }
 
+/**
+ * Encerra as sessões abertas da pessoa: apaga as linhas de `auth.sessions`, e os
+ * `refresh_tokens` vão junto, em cascata. Sem isso, quem é desligado ou tem a
+ * senha trocada (por exemplo, por suspeita de invasão) continuava entrando pelo
+ * cookie, renovando o token sem fim (achado na revisão de 26/12/2026).
+ *
+ * O token de acesso que já foi emitido continua valendo até vencer — o servidor
+ * o confere pela assinatura, sem perguntar ao banco. O que acaba aqui é a
+ * renovação. Encurtar a validade do token no painel do Supabase encurta essa
+ * janela.
+ *
+ * Na mesma transação de quem desliga: se a desativação for desfeita por erro, as
+ * sessões continuam.
+ */
+export async function encerrarSessoesNaTransacao(
+  tx: postgres.TransactionSql,
+  userId: string,
+): Promise<number> {
+  const apagadas = await tx`delete from auth.sessions where user_id = ${userId}`;
+  return apagadas.count;
+}
+
 export async function alterarStatusDoParceiro(
   id: string,
   novo: StatusOperavel,
   ator: Ator,
 ): Promise<{ antes: string }> {
-  return getSql().begin((tx) => statusParceiroNaTransacao(tx, id, novo, ator));
+  return getSql().begin(async (tx) => {
+    const resultado = await statusParceiroNaTransacao(tx, id, novo, ator);
+    // Arquivar tira o acesso (`profiles.active`); pausar não.
+    if (novo === "archived" && resultado.antes !== "archived") {
+      await encerrarSessoesNaTransacao(tx, id);
+    }
+    return resultado;
+  });
 }
 
 export async function alterarAcesso(
@@ -156,7 +185,11 @@ export async function alterarAcesso(
   ativo: boolean,
   ator: Ator,
 ): Promise<{ mudou: boolean }> {
-  return getSql().begin((tx) => acessoNaTransacao(tx, id, orgId, ativo, ator));
+  return getSql().begin(async (tx) => {
+    const resultado = await acessoNaTransacao(tx, id, orgId, ativo, ator);
+    if (resultado.mudou && !ativo) await encerrarSessoesNaTransacao(tx, id);
+    return resultado;
+  });
 }
 
 /** Liga ou desliga uma conta da operação — travas em `acessoDoOperadorNaTransacao`. */
@@ -165,7 +198,11 @@ export async function alterarAcessoDoOperador(
   ativo: boolean,
   ator: Ator,
 ): Promise<{ mudou: boolean }> {
-  return getSql().begin((tx) => acessoDoOperadorNaTransacao(tx, id, ativo, ator));
+  return getSql().begin(async (tx) => {
+    const resultado = await acessoDoOperadorNaTransacao(tx, id, ativo, ator);
+    if (resultado.mudou && !ativo) await encerrarSessoesNaTransacao(tx, id);
+    return resultado;
+  });
 }
 
 export type Alvo = { papel: "partner" } | { papel: "professional"; orgId: string };
@@ -201,15 +238,17 @@ export async function novaSenhaProvisoria(
   });
   if (error !== null) throw new Error(`não foi possível trocar a senha: ${error.message}`);
 
-  await getSql().begin((tx) =>
-    registrarAuditoria(tx, {
+  // Senha nova dada pela operadora derruba quem estava dentro com a antiga.
+  await getSql().begin(async (tx) => {
+    await encerrarSessoesNaTransacao(tx, id);
+    await registrarAuditoria(tx, {
       ator,
       orgId,
       acao: "redefinir_senha",
       entidade: "profiles",
       entidadeId: id,
-    }),
-  );
+    });
+  });
 
   return { email, senha };
 }
