@@ -99,7 +99,16 @@ export type OpcoesCliente = {
   apiKey: string;
   fetch?: Fetch;
   base?: string;
+  /**
+   * Teto de cada chamada, em ms. Sem ele um Daily lento segura a entrada na sala
+   * e o `close-sessions` até o limite da função (60 s), e a sessão que sempre
+   * falha gasta esse tempo a cada 15 minutos. Estourado, a chamada vira erro: a
+   * entrada responde que o vídeo não abriu e a sessão fica para a próxima rodada.
+   */
+  timeoutMs?: number;
 };
+
+export const TIMEOUT_DAILY_MS = 8_000;
 
 async function lerErro(resposta: Response): Promise<ErroDaily> {
   let tipo = "desconhecido";
@@ -169,6 +178,7 @@ export function lerReunioes(corpo: unknown): Reuniao[] {
 export function clienteDaily(opcoes: OpcoesCliente) {
   const base = opcoes.base ?? DAILY_API;
   const f: Fetch = opcoes.fetch ?? fetch;
+  const timeoutMs = opcoes.timeoutMs ?? TIMEOUT_DAILY_MS;
   const cabecalhos = {
     authorization: `Bearer ${opcoes.apiKey}`,
     "content-type": "application/json",
@@ -180,6 +190,7 @@ export function clienteDaily(opcoes: OpcoesCliente) {
       headers: cabecalhos,
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
       cache: "no-store",
+      signal: AbortSignal.timeout(timeoutMs),
     });
   }
 

@@ -1,5 +1,6 @@
 import { autorizarCron } from "@/lib/cron/guarda";
-import { loadAppConfig } from "@/lib/config/load";
+import { loadAppConfigEstrito } from "@/lib/config/load";
+import { statusDaRodada } from "@/lib/cron/resposta";
 import { alocarMesTodo } from "@/lib/ledger";
 
 /**
@@ -32,21 +33,26 @@ export async function GET(request: Request) {
   const comecou = Date.now();
 
   try {
-    const { fichaPolicy } = await loadAppConfig();
+    const { fichaPolicy } = await loadAppConfigEstrito();
     const resultado = await alocarMesTodo({ agora: new Date(), fichaPolicy });
 
-    const houveErro = resultado.empresas.some((e) => e.erros.length > 0);
+    const erros = resultado.empresas.reduce((soma, e) => soma + e.erros.length, 0);
+    const sucessos = resultado.empresas.reduce(
+      (soma, e) => soma + e.pessoas + e.jaFeitas + e.noTeto + e.semSaldo,
+      0,
+    );
+    const status = statusDaRodada({ sucessos, erros });
     console.log(
       `[allocate-monthly] ${resultado.periodo}: ${resultado.totalPessoas} pessoas, ` +
         `${resultado.totalFichas} fichas, ${Date.now() - comecou}ms`,
     );
 
-    // 207 quando parte falhou: a rodada aconteceu e o painel da Vercel precisa
-    // mostrar que algo pede atenção, sem marcar como perdida uma execução que
-    // recarregou quase todo mundo.
+    // 207 quando parte falhou e parte recarregou; 500 quando só houve falha,
+    // para a Vercel marcar a execução como erro (ver `lib/cron/resposta.ts`).
+    if (status === 500) console.error(`[allocate-monthly] todas as ${erros} alocações falharam`);
     return Response.json(
-      { ok: !houveErro, ms: Date.now() - comecou, ...resultado },
-      { status: houveErro ? 207 : 200, headers: { "cache-control": "no-store" } },
+      { ok: status === 200, ms: Date.now() - comecou, ...resultado },
+      { status, headers: { "cache-control": "no-store" } },
     );
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro);
