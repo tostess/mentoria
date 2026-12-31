@@ -1,4 +1,5 @@
 import {
+  Activity,
   Archive,
   Building2,
   CalendarDays,
@@ -63,6 +64,7 @@ import {
  */
 export const ICONES = {
   archive: Archive,
+  atividade: Activity,
   building: Building2,
   calendar: CalendarDays,
   "calendar-clock": CalendarClock,

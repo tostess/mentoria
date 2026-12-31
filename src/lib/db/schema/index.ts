@@ -22,3 +22,4 @@ export * from "./partners";
 export * from "./sessions";
 export * from "./engagement";
 export * from "./platform";
+export * from "./operacao";

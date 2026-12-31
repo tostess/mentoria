@@ -93,6 +93,7 @@ export function navFor(shell: Shell, t: Terms): NavItem[] {
         { href: "/admin/atividade", label: "Atividade", icone: "history" },
         ...(FILA_DE_DECISOES_ATIVA ? [FILA_DE_DECISOES] : []),
         { href: "/admin/personalizacao", label: "Personalização", icone: "palette" },
+        { href: "/admin/status", label: "Status do app", icone: "atividade" },
       ];
   }
 }
@@ -165,6 +166,7 @@ export function gruposDoAdmin(t: Terms, contadores: { cadastros: number }): Grup
         { href: "/admin/usuarios", label: "Usuários", icone: "users" },
         { href: "/admin/atividade", label: "Atividade", icone: "history" },
         { href: "/admin/personalizacao", label: "Personalização", icone: "palette" },
+        { href: "/admin/status", label: "Status do app", icone: "atividade" },
       ],
     },
   ];
