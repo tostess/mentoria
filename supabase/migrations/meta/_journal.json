@@ -99,6 +99,13 @@
       "when": 1797528000000,
       "tag": "20261217172000_resumo_da_sessao",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798567137049,
+      "tag": "20261229175857_privacidade_no_banco",
+      "breakpoints": true
     }
   ]
 }

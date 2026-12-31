@@ -251,11 +251,14 @@ export const checkins = pgTable(
   },
   (t) => [
     check("checkins_progress_range", sql`${t.progress} between 1 and 5`),
+    // A sessão do check-in tem de ser da pessoa (revisão de 26/12/2026).
     pgPolicy("checkins_own", {
       for: "all",
       to: authenticatedRole,
       using: sql`${t.professionalId} = auth.uid()`,
-      withCheck: sql`${t.professionalId} = auth.uid()`,
+      withCheck: sql`${t.professionalId} = auth.uid() and exists (
+        select 1 from bookings b where b.id = ${t.bookingId} and b.professional_id = auth.uid()
+      )`,
     }),
   ],
 );
@@ -318,11 +321,14 @@ export const waitlist = pgTable(
       to: authenticatedRole,
       using: sql`${t.professionalId} = auth.uid() or ${t.partnerId} = auth.uid()`,
     }),
+    // Na própria conta e só para Parceiro ativo (revisão de 26/12/2026).
     pgPolicy("waitlist_write_own", {
       for: "all",
       to: authenticatedRole,
       using: sql`${t.professionalId} = auth.uid()`,
-      withCheck: sql`${t.professionalId} = auth.uid()`,
+      withCheck: sql`${t.professionalId} = auth.uid() and ${t.orgId} = auth_org_id() and exists (
+        select 1 from partners p where p.id = ${t.partnerId} and p.status = 'active'
+      )`,
     }),
   ],
 );
