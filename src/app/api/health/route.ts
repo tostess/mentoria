@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm";
-import { getDb, modoDaConexaoAtual } from "@/lib/db";
+import { getDb, getSql, modoDaConexaoAtual } from "@/lib/db";
+import { loadAppConfigEstrito } from "@/lib/config/load";
+import { lerAtrasos, type Atrasos } from "@/lib/cron/atrasos";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabasePublicEnv } from "@/lib/env";
 import { hasDatabaseUrl, hasSecretKey } from "@/lib/env.server";
@@ -9,6 +11,11 @@ import { hasDatabaseUrl, hasSecretKey } from "@/lib/env.server";
  *
  * Devolve só booleanos, tempo e o modo da conexão. Fora de desenvolvimento não
  * vaza mensagem de erro — o motivo da falha fica no log do servidor.
+ *
+ * Desde 29/12/2026 também abre uma transação e confere se o trabalho agendado
+ * está em dia (`lib/cron/atrasos.ts`). De 22 a 26/12 o `select 1` passava e
+ * toda transação quebrava; um monitor externo apontado para cá avisa quando
+ * esta rota responde 503.
  */
 
 export const runtime = "nodejs";
@@ -41,9 +48,22 @@ export async function GET() {
     databaseUrl: hasDatabaseUrl,
   };
 
+  let crons: Atrasos | null = null;
+
+  // As consultas ao banco ficam todas neste ramo, em sequência: a conexão de
+  // runtime pode ser `max: 1` (ver `lib/db/index.ts`). O outro ramo é HTTP.
   const [database, supabase] = await Promise.all([
     timed(async () => {
       await getDb().execute(sql`select 1`);
+      await getSql().begin(async (tx) => {
+        await tx`select 1`;
+      });
+      const { limits } = await loadAppConfigEstrito();
+      crons = await lerAtrasos(getSql(), {
+        agora: new Date(),
+        toleranciaMin: limits.sessionGraceMinutes,
+        prazoDoPedidoHoras: limits.pendingExpiresHours,
+      });
     }),
     timed(async () => {
       const client = await createClient();
@@ -54,7 +74,8 @@ export async function GET() {
     }),
   ]);
 
-  const ok = Object.values(env).every(Boolean) && database.ok && supabase.ok;
+  const emDia = (crons as Atrasos | null)?.ok ?? false;
+  const ok = Object.values(env).every(Boolean) && database.ok && supabase.ok && emDia;
 
   // Só o modo (sessão, transação ou direta), nunca a URL: é o que diz se
   // requisições simultâneas podem entalar a conexão (ver `lib/db/modo.ts`).
@@ -66,6 +87,7 @@ export async function GET() {
       env,
       database: { ...database, modo },
       supabase,
+      crons,
       at: new Date().toISOString(),
     },
     { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } },

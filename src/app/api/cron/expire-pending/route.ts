@@ -1,5 +1,6 @@
 import { autorizarCron } from "@/lib/cron/guarda";
-import { loadAppConfig } from "@/lib/config/load";
+import { loadAppConfigEstrito } from "@/lib/config/load";
+import { statusDaRodada } from "@/lib/cron/resposta";
 import { expirarPendentes } from "@/lib/bookings";
 
 /**
@@ -24,19 +25,22 @@ export async function GET(request: Request) {
 
   const comecou = Date.now();
   try {
-    const config = await loadAppConfig();
+    const config = await loadAppConfigEstrito();
     const resultado = await expirarPendentes(new Date(), config);
-    const houveErro = resultado.erros.length > 0;
+    const status = statusDaRodada({
+      sucessos: resultado.feitas + resultado.jaResolvidas,
+      erros: resultado.erros.length,
+    });
 
     console.log(
       `[expire-pending] ${resultado.feitas} expiradas, ${resultado.jaResolvidas} já resolvidas, ` +
         `${resultado.erros.length} erros, ${Date.now() - comecou}ms`,
     );
 
-    // 207 pelo mesmo motivo do allocate-monthly: a rodada aconteceu, e parte pede atenção.
+    // 207 quando parte falhou; 500 quando só houve falha (ver `lib/cron/resposta.ts`).
     return Response.json(
-      { ok: !houveErro, ms: Date.now() - comecou, ...resultado },
-      { status: houveErro ? 207 : 200, headers: { "cache-control": "no-store" } },
+      { ok: status === 200, ms: Date.now() - comecou, ...resultado },
+      { status, headers: { "cache-control": "no-store" } },
     );
   } catch (erro) {
     console.error("[expire-pending] rodada abortada:", erro instanceof Error ? erro.message : erro);
