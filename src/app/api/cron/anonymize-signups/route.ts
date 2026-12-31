@@ -1,5 +1,6 @@
 import { autorizarCron } from "@/lib/cron/guarda";
 import { limparRecusados } from "@/lib/cadastro";
+import { statusDaRodada } from "@/lib/cron/resposta";
 
 /**
  * `anonymize-signups` — uma vez por dia.
@@ -25,7 +26,10 @@ export async function GET(request: Request) {
   const comecou = Date.now();
   try {
     const resultado = await limparRecusados(new Date());
-    const houveErro = resultado.loginsComErro > 0;
+    const status = statusDaRodada({
+      sucessos: resultado.loginsApagados + resultado.anonimizados,
+      erros: resultado.loginsComErro,
+    });
 
     console.log(
       `[anonymize-signups] ${resultado.loginsApagados} logins apagados, ` +
@@ -33,10 +37,10 @@ export async function GET(request: Request) {
         `${Date.now() - comecou}ms`,
     );
 
-    // 207 como nos outros crons: a rodada aconteceu, e parte pede atenção.
+    // 207 quando parte falhou; 500 quando só houve falha (ver `lib/cron/resposta.ts`).
     return Response.json(
-      { ok: !houveErro, ms: Date.now() - comecou, ...resultado },
-      { status: houveErro ? 207 : 200, headers: { "cache-control": "no-store" } },
+      { ok: status === 200, ms: Date.now() - comecou, ...resultado },
+      { status, headers: { "cache-control": "no-store" } },
     );
   } catch (erro) {
     console.error("[anonymize-signups] rodada abortada:", erro instanceof Error ? erro.message : erro);

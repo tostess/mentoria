@@ -70,7 +70,7 @@ Plano completo, com a ordem das entregas: "Roadmap", abaixo.
 
 ## Stack
 
-Next.js 16.3.4 (App Router) · TypeScript strict · Tailwind · shadcn/ui ·
+Next.js 16.5.3 (App Router) · TypeScript strict · Tailwind · shadcn/ui ·
 **Supabase Postgres (São Paulo) com RLS** · **Drizzle** (schema + migrations + queries tipadas) ·
 Supabase Auth (`role` e `org_id` como claims no JWT) · Supabase Storage ·
 Vercel (`gru1`) · Vercel Cron · Luxon · Vitest · Daily.co · Claude API · Z-API · Resend ·
@@ -957,6 +957,14 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 - **A recarga soma o valor do mês, parcialmente se não couber.** Saldo 5 com teto 6 recebe 1, não
   zero: fichas acumulam e o teto não é motivo para deixar ficha na mesa. Quem está no teto é pulado
   antes de abrir transação — mais barato, e o relatório distingue "já recebeu" de "carteira cheia".
+- **Cron que só falhou responde 500; 207 só quando parte deu certo (29/12/2026).** A Vercel conta
+  207 como sucesso, e de 22 a 26/12 o `close-sessions` falhou em todas as sessões respondendo 207.
+  A regra é `statusDaRodada` em `lib/cron/resposta.ts`. Crons, reserva e cancelamento leem a
+  configuração por `loadAppConfigEstrito`, que não cai no default. `allocate-monthly` roda nos dias
+  1, 2 e 3: a chave `alloc_{user}_{YYYYMM}` impede a recarga dupla, e quem estava no teto no dia 1º
+  pode receber no dia 2 se gastou ficha. `/api/health` abre uma transação e confere o trabalho
+  agendado pelo efeito (`lib/cron/atrasos.ts`): sessão confirmada sem fechar, pedido sem expirar, mês
+  sem recarga. Responde 503 quando algo ficou para trás — é a rota para um monitor externo.
 - **Cron sem segredo responde 503, não 401.** Não é credencial errada, é servidor sem condição de
   rodar trabalho agendado. De fora os dois são indistinguíveis; no log e no painel da Vercel dizem
   coisas diferentes, e isso decide se alguém vai procurar a variável ou o segredo.
