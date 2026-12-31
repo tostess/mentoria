@@ -918,6 +918,12 @@ sensível —, rota com `maxDuration`, modelo escolhido na hora.
 - **E-mail repetido na troca é conferido antes, em `auth.users`.** Na criação o servidor de auth
   responde "already registered"; na troca responde `500 Error updating user`, sem código — medido
   contra o `mentoria-dev`. Reconhecer pelo erro, como a criação faz, produzia mensagem genérica.
+- **Desligar, arquivar e gerar senha nova encerram as sessões da pessoa (29/12/2026).** As linhas de
+  `auth.sessions` saem na mesma transação (`encerrarSessoesNaTransacao`, `lib/pessoas/sessoes.ts`), e os
+  `refresh_tokens` vão em cascata. O token já emitido vale até vencer, porque `getClaims()` confere só a
+  assinatura; o que acaba é a renovação.
+- **Cabeçalhos de segurança no `next.config.ts` (29/12/2026).** Nenhum site emoldura o app
+  (`frame-ancestors 'none'`), exceto `/sala/[id]/fim`, que abre dentro do iframe do Daily na saída.
 - **Senha nova é trocada e depois auditada; se a auditoria falhar, não é mostrada.** Senha que
   ninguém viu não é acesso concedido. Auditar antes gravaria uma troca que pode não ter acontecido.
   E nunca se abre transação em volta da chamada HTTP ao auth: a conexão de runtime é `max: 1`.

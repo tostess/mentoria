@@ -156,6 +156,24 @@ describe("safeNext", () => {
     expect(safeNext("evil.example", pro)).toBeNull();
   });
 
+  it("recusa a barra invertida, que o navegador lê como barra", () => {
+    // `new URL("/\\evil.example", base)` vai para https://evil.example/.
+    expect(safeNext("/\\evil.example", pro)).toBeNull();
+    expect(safeNext("/\\/evil.example", pro)).toBeNull();
+    expect(safeNext("/\\\\evil.example", pro)).toBeNull();
+    expect(safeNext("/agenda\\..\\x", pro)).toBeNull();
+  });
+
+  it("recusa espaço e caractere de controle no destino", () => {
+    expect(safeNext("/\t/evil.example", pro)).toBeNull();
+    expect(safeNext("/ /evil.example", pro)).toBeNull();
+    expect(safeNext("/\n/evil.example", pro)).toBeNull();
+  });
+
+  it("aceita o destino codificado, que não sai do site", () => {
+    expect(safeNext("/agenda?nome=Ana%20Silva", pro)).toBe("/agenda?nome=Ana%20Silva");
+  });
+
   it("recusa rota de outro papel — só produziria um segundo desvio", () => {
     expect(safeNext("/admin/painel", pro)).toBeNull();
     expect(safeNext("/parceiro/inicio", pro)).toBeNull();

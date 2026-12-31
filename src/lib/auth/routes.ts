@@ -85,6 +85,17 @@ export function canAccess(role: Role, pathname: string): boolean {
   return allowed === null || allowed.includes(role);
 }
 
+const ORIGEM_DE_TESTE = "https://mentoria.invalid";
+
+/** O destino, resolvido contra uma origem qualquer, continua nela? */
+function mesmaOrigem(next: string): boolean {
+  try {
+    return new URL(next, ORIGEM_DE_TESTE).origin === ORIGEM_DE_TESTE;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Destino de `?next=`, se for seguro. Vale só caminho interno que o papel
  * pode abrir — `//host` e `https://host` são redirecionamento aberto, e
@@ -92,6 +103,11 @@ export function canAccess(role: Role, pathname: string): boolean {
  */
 export function safeNext(next: string | null | undefined, role: Role): string | null {
   if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
+  // `/\evil.com` passava pela regra acima e o navegador lê `\` como `/`: o
+  // `new URL` o resolvia para outro site (achado na revisão de 26/12/2026).
+  // Barra invertida, espaço e caractere de controle não existem em rota nossa.
+  if (/[\\\s\u0000-\u001f\u007f]/.test(next)) return null;
+  if (!mesmaOrigem(next)) return null;
   const pathname = next.split(/[?#]/)[0];
   if (isPublicPath(pathname) || isOpenPath(pathname)) return null;
   return canAccess(role, pathname) ? next : null;
