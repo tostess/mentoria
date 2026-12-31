@@ -1,3 +1,4 @@
+import { registrandoRodada } from "@/lib/cron/rodadas";
 import { autorizarCron } from "@/lib/cron/guarda";
 import { loadAppConfigEstrito } from "@/lib/config/load";
 import { statusDaRodada } from "@/lib/cron/resposta";
@@ -20,7 +21,7 @@ export const dynamic = "force-dynamic";
 /** Uma transação por sessão, sequencial — a conexão de runtime é `max: 1`. */
 export const maxDuration = 60;
 
-export async function GET(request: Request) {
+async function rodar(request: Request): Promise<Response> {
   const recusa = autorizarCron(request);
   if (recusa !== null) return recusa;
 
@@ -51,3 +52,6 @@ export async function GET(request: Request) {
     );
   }
 }
+
+/** Grava quando rodou e como terminou, para o painel de status (`/admin/status`). */
+export const GET = registrandoRodada("close-sessions", rodar);

@@ -415,7 +415,10 @@ create index on bookings (org_id, start_at);
 Demais tabelas, mesmas convenções (`id uuid pk`, `created_at timestamptz`, FK com `references`),
 criadas na Etapa 3: `briefings`, `session_events`, `reviews`, `gift_quotas`, `partner_hours`,
 `goals`, `checkins`, `notifications`, `waitlist`, `async_questions`, `suggestion_events`,
-`org_usage`, `reports`, `moderation_queue`, `app_config`, `audit_logs`.
+`org_usage`, `reports`, `moderation_queue`, `app_config`, `audit_logs`. Desde 31/12/2026,
+`cron_runs` (painel de status): uma linha por cron, chave `job`, com a última rodada
+(`last_run_at`, `last_status`, `last_ms`, `last_ok_at`, `consecutive_failures`); só o servidor
+escreve, a equipe da operadora lê.
 
 ### Triggers obrigatórios
 
@@ -543,6 +546,21 @@ cron de pré-agregação, só de materialização se ficar lenta.
 `send-reminders` 24h e 1h (15 min) · `nudge-idle` (semanal) · `aggregate-demand` (semanal) ·
 `checkin-7d` (diário) · `refund-unanswered` (diário) · `anonymize-signups` (diário: login que a
 recusa não apagou e pedido recusado há mais de 90 dias)
+
+**Toda rota de cron é embrulhada por `registrandoRodada`** (`lib/cron/rodadas.ts`, 31/12/2026):
+grava em `cron_runs` quando rodou, o código HTTP e as falhas seguidas (500 ou erro; 401 não conta).
+O registro nunca derruba o cron: sem a tabela, só loga. Cron novo entra em `TRABALHOS`, em
+`REGRAS_DOS_CRONS` (`lib/status/regras.ts`, quanto atraso vira atenção e quanto vira fora) e na lista
+de `lib/status/verificar.ts`.
+
+**Painel de status (`/admin/status`, 31/12/2026, pedido do João).** Menu Plataforma, admin e
+moderação. Confere na hora em que abre, só leitura: banco (`select 1` e transação), login
+(`/auth/v1/health`), fotos (`storage.getBucket('fotos')`), vídeo (`GET /v1/` do Daily), conversas
+(PostgREST em `chat_messages` sem login: a RLS devolve zero linhas, nenhuma mensagem é lida), os
+quatro crons (última rodada em `cron_runs` + o efeito de `lib/cron/atrasos.ts`) e e-mails (fixo em
+atenção até a A2). Estados: Funcionando, Atenção, Fora do ar, Sem registro. Banco em sequência
+(conexão `max: 1`), HTTP em paralelo, 6 s de limite por medição. O `/api/health` continua sendo o
+alvo do monitor externo.
 
 ### Vídeo
 
