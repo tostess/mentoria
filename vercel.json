@@ -18,6 +18,10 @@
     {
       "path": "/api/cron/anonymize-signups",
       "schedule": "30 6 * * *"
+    },
+    {
+      "path": "/api/cron/send-reminders",
+      "schedule": "*/15 * * * *"
     }
   ]
 }

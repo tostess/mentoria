@@ -11,7 +11,13 @@ import { paraInstante } from "@/lib/db/instantes";
  * quando o cron rodou por último, como terminou e quantas falhas seguidas.
  */
 
-export const TRABALHOS = ["close-sessions", "expire-pending", "allocate-monthly", "anonymize-signups"] as const;
+export const TRABALHOS = [
+  "close-sessions",
+  "expire-pending",
+  "allocate-monthly",
+  "anonymize-signups",
+  "send-reminders",
+] as const;
 export type Trabalho = (typeof TRABALHOS)[number];
 
 export type RodadaRegistrada = {

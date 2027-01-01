@@ -186,7 +186,7 @@ export async function recusaNaTransacao(
   pedidoId: string,
   ator: Ator,
   motivo: string | null,
-): Promise<{ userId: string | null; nome: string }> {
+): Promise<{ userId: string | null; nome: string; email: string | null }> {
   const pedido = await travarPedido(tx, pedidoId);
   if (pedido.status !== "pending") throw new PedidoJaDecidido(pedido.nome);
 
@@ -203,7 +203,8 @@ export async function recusaNaTransacao(
     entidadeId: pedidoId,
   });
 
-  return { userId: pedido.user_id, nome: pedido.nome };
+  // O e-mail sai daqui porque o login é apagado logo depois: é o último lugar que o sabe.
+  return { userId: pedido.user_id, nome: pedido.nome, email: pedido.email_do_login };
 }
 
 /**

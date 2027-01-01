@@ -224,6 +224,12 @@ function crons(t: Terms): Cron[] {
       ok: "Apaga os dados de cadastros recusados há mais de 90 dias. Roda todo dia.",
       efeito: () => null,
     },
+    {
+      job: "send-reminders",
+      nome: "Lembretes por e-mail",
+      ok: `Manda os lembretes de 24 h e 1 h antes da ${t.session}, quando o e-mail estiver ligado. Roda a cada 15 minutos.`,
+      efeito: () => null,
+    },
   ];
 }
 

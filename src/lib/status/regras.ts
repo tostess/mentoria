@@ -91,6 +91,7 @@ export const REGRAS_DOS_CRONS: Record<string, RegraDoCron> = {
   "expire-pending": { atencaoMin: 3 * 60, foraMin: 6 * 60 },
   "anonymize-signups": { atencaoMin: 30 * 60, foraMin: 54 * 60 },
   "allocate-monthly": { atencaoMin: 35 * 24 * 60, foraMin: 62 * 24 * 60 },
+  "send-reminders": { atencaoMin: 45, foraMin: 120 },
 };
 
 export type RodadaDoCron = {
