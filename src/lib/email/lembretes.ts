@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getSql } from "@/lib/db";
+import { paraInstante } from "@/lib/db/instantes";
 import { configAtual, enviarRegistrado, marcaAtual, type Resultado } from "./envio";
 import { lembrete1h, lembrete24h } from "./modelos";
 import { aceitaEmail, chaveDoLembrete, lembreteDevido } from "./regras";
@@ -65,8 +66,8 @@ export async function enviarLembretes(agora: Date): Promise<ResultadoDosLembrete
       join profiles pa on pa.id = b.partner_id
       join profiles pr on pr.id = b.professional_id
      where b.status = 'confirmed'
-       and b.start_at > ${agora.toISOString()}::timestamptz
-       and b.start_at <= ${agora.toISOString()}::timestamptz + interval '24 hours'
+       and b.start_at > ${paraInstante(agora)}::text::timestamptz
+       and b.start_at <= ${paraInstante(agora)}::text::timestamptz + interval '24 hours'
      order by b.start_at
      limit ${LIMITE_POR_RODADA}`;
 

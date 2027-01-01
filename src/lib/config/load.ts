@@ -53,6 +53,21 @@ export const loadAppConfig = cache(async (): Promise<AppConfig> => {
   }
 });
 
+/**
+ * A mesma leitura, mas **sem** cair no default.
+ *
+ * Para quem move ficha: os crons e as rotas de reserva e cancelamento. Com o
+ * default, um soluço do banco nessa consulta seguida de escritas que funcionam
+ * recarregaria o mês com o valor padrão — e a chave `alloc_{user}_{YYYYMM}`
+ * travaria o valor errado até o mês seguinte. Aqui a falha derruba a rodada, que
+ * tenta de novo na próxima. A tela continua com `loadAppConfig`: lá, config
+ * degrada; aqui, como saldo e agenda, falha alto.
+ */
+export async function loadAppConfigEstrito(): Promise<AppConfig> {
+  const rows = await getDb().select({ key: appConfig.key, value: appConfig.value }).from(appConfig);
+  return parseAppConfig(rows);
+}
+
 export const loadOrgBranding = cache(async (orgId: string): Promise<Branding | null> => {
   try {
     const [row] = await getDb()

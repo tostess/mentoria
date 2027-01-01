@@ -2,6 +2,7 @@ import "server-only";
 
 import { loadAppConfig } from "@/lib/config/load";
 import { getSql } from "@/lib/db";
+import { paraInstante } from "@/lib/db/instantes";
 import { configAtual, destinatario, enviarRegistrado, enviarSemRegistro, marcaAtual, type Resultado } from "./envio";
 import { cadastroAprovado, cadastroRecusado, mensagemNova } from "./modelos";
 import {
@@ -72,7 +73,7 @@ export async function avisarMensagemNova(m: {
       select 1 from notifications
        where user_id = ${m.destinatarioId} and kind = 'mensagem_nova'
          and payload->>'de' = ${m.remetenteId}
-         and created_at > ${agora.toISOString()}::timestamptz - make_interval(hours => ${INTERVALO_DO_AVISO_DE_MENSAGEM_HORAS}::int)
+         and created_at > ${paraInstante(agora)}::text::timestamptz - make_interval(hours => ${INTERVALO_DO_AVISO_DE_MENSAGEM_HORAS}::int)
     ) as existe`;
   if (recente?.existe) return "repetido";
 

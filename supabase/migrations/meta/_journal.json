@@ -99,6 +99,13 @@
       "when": 1797528000000,
       "tag": "20261217172000_resumo_da_sessao",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798720013526,
+      "tag": "20261231122653_rodadas_do_cron",
+      "breakpoints": true
     }
   ]
 }

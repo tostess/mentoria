@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getSession } from "@/lib/auth/session";
-import { loadAppConfig } from "@/lib/config/load";
+import { loadAppConfigEstrito } from "@/lib/config/load";
 import { LancamentoRepetido } from "@/lib/ledger/erros";
 import { cancelarSessao } from "./index";
 import {
@@ -98,7 +98,7 @@ export async function responderAoCancelamento(
     return Response.json({ erro: "Pedido incompleto." }, { status: 422, headers: SEM_CACHE });
   }
 
-  const config = await loadAppConfig();
+  const config = await loadAppConfigEstrito();
   try {
     const resultado = await cancelarSessao({
       bookingId: id,

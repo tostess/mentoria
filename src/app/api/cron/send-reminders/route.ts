@@ -1,4 +1,6 @@
 import { autorizarCron } from "@/lib/cron/guarda";
+import { statusDaRodada } from "@/lib/cron/resposta";
+import { registrandoRodada } from "@/lib/cron/rodadas";
 import { enviarLembretes } from "@/lib/email/lembretes";
 
 /**
@@ -16,14 +18,17 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-export async function GET(request: Request) {
+async function rodar(request: Request): Promise<Response> {
   const recusa = autorizarCron(request);
   if (recusa !== null) return recusa;
 
   const comecou = Date.now();
   try {
     const resultado = await enviarLembretes(new Date());
-    const houveErro = resultado.falhas > 0;
+    const status = statusDaRodada({
+      sucessos: resultado.enviados + resultado.repetidos + resultado.semPermissao,
+      erros: resultado.falhas,
+    });
 
     console.log(
       resultado.desligado
@@ -33,9 +38,10 @@ export async function GET(request: Request) {
             `${resultado.falhas} falhas, ${Date.now() - comecou}ms`,
     );
 
+    // 207 quando parte falhou; 500 quando só houve falha (ver `lib/cron/resposta.ts`).
     return Response.json(
-      { ok: !houveErro, ms: Date.now() - comecou, ...resultado },
-      { status: houveErro ? 207 : 200, headers: { "cache-control": "no-store" } },
+      { ok: status === 200, ms: Date.now() - comecou, ...resultado },
+      { status, headers: { "cache-control": "no-store" } },
     );
   } catch (erro) {
     console.error("[send-reminders] rodada abortada:", erro instanceof Error ? erro.message : erro);
@@ -45,3 +51,6 @@ export async function GET(request: Request) {
     );
   }
 }
+
+/** Grava quando rodou e como terminou, para o painel de status (`/admin/status`). */
+export const GET = registrandoRodada("send-reminders", rodar);

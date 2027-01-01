@@ -1,5 +1,5 @@
 import { getSession } from "@/lib/auth/session";
-import { loadAppConfig } from "@/lib/config/load";
+import { loadAppConfigEstrito } from "@/lib/config/load";
 import { ParceiroIndisponivel, ProfissionalInvalido, reservar } from "@/lib/bookings";
 import {
   HorarioIndisponivel,
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const config = await loadAppConfig();
+    const config = await loadAppConfigEstrito();
     const reserva = await reservar({
       orgId: sessao.orgId,
       partnerId: corpo.partnerId,
